@@ -10,7 +10,13 @@
 📖 **Live Generated Demo (Lancet API Docs):** https://jrh89.github.io/serum/demo/  
 🤖 **Demo `llms.txt`:** https://jrh89.github.io/serum/demo/llms.txt
 
-![Serum Social Preview](docs/assets/social-preview.png)
+## Demo
+
+<div align="center">
+  <img src="docs/assets/serum-preview.gif" alt="Serum Demo" width="840">
+  <br>
+  <sub>Full 1080p launch video with audio: <a href="docs/assets/serum-demo.mp4"><code>docs/assets/serum-demo.mp4</code></a> · Interactive site: <a href="https://jrh89.github.io/serum/">jrh89.github.io/serum</a></sub>
+</div>
 
 ## Features
 
@@ -91,6 +97,16 @@ Add `serum` to your MCP client (Claude Code, Cursor, Antigravity, etc.):
 | `mcp.blood` | JSON-RPC 2.0 stdio MCP server (`serum_build`, `serum_llms`) |
 | `main.blood` | CLI (`build`, `llms`, `mcp`, `--help`, `--version`) |
 | `serum_tests.blood` | Unit + end-to-end `TempDir` test suite |
+
+## Blood DevTools Suite
+
+Serum is part of a pure-Blood, zero-dependency developer tooling suite:
+
+| Tool | Purpose | Links |
+|---|---|---|
+| **[lancet](https://jrh89.github.io/lancet/)** | Incremental mutation testing, interactive TUI & MCP server | [GitHub](https://github.com/JRH89/lancet) · [Landing Page](https://jrh89.github.io/lancet/) · [blood.so](https://blood.so/project/jrh89--lancet/) |
+| **[vein](https://jrh89.github.io/vein/)** | Semantic Git diff, typed `needs`/`fails` effect-drift auditor & MCP server | [GitHub](https://github.com/JRH89/vein) · [Landing Page](https://jrh89.github.io/vein/) · [blood.so](https://blood.so/project/jrh89--vein/) |
+| **[serum](https://jrh89.github.io/serum/)** | Effect-aware static API docs, `llms.txt` exporter & MCP server *(this repo)* | [GitHub](https://github.com/JRH89/serum) · [Landing Page](https://jrh89.github.io/serum/) · [blood.so](https://blood.so/project/jrh89--serum/) |
 
 ## License
 
