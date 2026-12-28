@@ -1,0 +1,5 @@
+/serum
+/target
+.blood/
+*.tar.gz
+SHA256SUMS.txt

@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blood
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh -o install.sh
+          sh install.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Test, check, lint, and build serum
+        run: |
+          blood --version
+          blood test
+          blood check
+          blood lint
+          blood build -o serum
+
+      - name: Self-dogfood serum
+        run: |
+          ./serum --version
+          ./serum build . -o /tmp/serum-self-docs --title "Serum API Docs"
+          test -s /tmp/serum-self-docs/index.html
+          test -s /tmp/serum-self-docs/llms.txt
+          ./serum llms . | head -n 20

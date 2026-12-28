@@ -1,0 +1,459 @@
+namespace serum
+
+priv fn is_ws(b: u8) -> bool {
+    b == ' ' || b == '\t' || b == '\r' || b == '\n'
+}
+
+priv fn is_ident_char(b: u8) -> bool {
+    (b >= 'a' && b <= 'z') || (b >= 'A' && b <= 'Z') ||
+        (b >= '0' && b <= '9') || b == '_' || b == '.'
+}
+
+/// Normalizes runs of whitespace to single spaces and trims ends.
+pub fn normalize_ws(s: str) -> str {
+    let bytes = std.bytes.of_str(s)
+    let out = std.bytes.Bytes.with_capacity(bytes.len())
+    let in_ws = true
+    for i in 0..bytes.len() {
+        let b = bytes[i]
+        if is_ws(b) {
+            if !in_ws {
+                out.push_byte(' ')
+                in_ws = true
+            }
+        } else {
+            out.push_byte(b)
+            in_ws = false
+        }
+    }
+    let res = out.to_str() ?? ""
+    res.trim()
+}
+
+/// Extracts comma-separated entries from a `keyword { a, b }` clause in a signature.
+pub fn extract_brace_clause(sig: str, keyword: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let needle = "$keyword {"
+    let pos = sig.find(needle) ?? sig.len()
+    if pos >= sig.len() { return out }
+    let start = pos + needle.len()
+    let end = sig.find_from("}", start) ?? sig.len()
+    if end <= start || end >= sig.len() { return out }
+    let bytes = std.bytes.of_str(sig)
+    let inner_b = std.bytes.Bytes.with_capacity(end - start)
+    inner_b.push_bytes(bytes.view_of()[start..end])
+    let inner = inner_b.to_str() ?? ""
+    let parts = inner.split(",")
+    for p in parts {
+        let t = p.trim()
+        if !t.is_empty() {
+            out.push(t)
+        }
+    }
+    out.sort()
+    out
+}
+
+/// Strips a `//` line comment from a single line while respecting string literals.
+priv fn strip_line_comment(line: str) -> str {
+    let bytes = std.bytes.of_str(line)
+    let in_str = false
+    let i: u64 = 0
+    while i < bytes.len() {
+        let b = bytes[i]
+        if b == '"' {
+            in_str = !in_str
+        } else if b == '\\' && in_str && i + 1 < bytes.len() {
+            i += 2
+            continue
+        } else if !in_str && b == '/' && i + 1 < bytes.len() && bytes[i + 1] == '/' {
+            let out = std.bytes.Bytes.with_capacity(i)
+            out.push_bytes(bytes.view_of()[0..i])
+            return out.to_str() ?? ""
+        }
+        i += 1
+    }
+    line.clone()
+}
+
+/// Counts net `{` minus `}` on a line (ignoring strings and comments).
+priv fn brace_delta(line: str) -> i64 {
+    let clean = strip_line_comment(line)
+    let bytes = std.bytes.of_str(clean)
+    let delta: i64 = 0
+    let in_str = false
+    let i: u64 = 0
+    while i < bytes.len() {
+        let b = bytes[i]
+        if b == '"' {
+            in_str = !in_str
+        } else if b == '\\' && in_str && i + 1 < bytes.len() {
+            i += 2
+            continue
+        } else if !in_str {
+            if b == '{' { delta += 1 }
+            else if b == '}' { delta -= 1 }
+        }
+        i += 1
+    }
+    delta
+}
+
+/// Reads the first identifier (including dotted `Type.method`) after `offset` in `s`.
+priv fn read_name_at(s: str, offset: u64) -> str {
+    let bytes = std.bytes.of_str(s)
+    let i = offset
+    while i < bytes.len() && is_ws(bytes[i]) { i += 1 }
+    let start = i
+    while i < bytes.len() && is_ident_char(bytes[i]) {
+        i += 1
+    }
+    if i <= start { return "" }
+    let b = std.bytes.Bytes.with_capacity(i - start)
+    b.push_bytes(bytes.view_of()[start..i])
+    b.to_str() ?? ""
+}
+
+priv fn slice_from(s: str, offset: u64) -> str {
+    let b = std.bytes.of_str(s)
+    if offset >= b.len() { return "" }
+    let nb = std.bytes.Bytes.with_capacity(b.len() - offset)
+    nb.push_bytes(b.view_of()[offset..b.len()])
+    nb.to_str() ?? ""
+}
+
+/// Checks if a trimmed top-level line starts a documentable Blood item.
+priv fn match_item_start(trimmed: str) -> Option<(Visibility, ItemKind, str)> {
+    let vis = Visibility.Bare
+    let rest = trimmed.clone()
+
+    if rest.starts_with("pub ") {
+        vis = .Pub
+        rest = slice_from(rest, 4).trim()
+    } else if rest.starts_with("priv ") {
+        vis = .Priv
+        rest = slice_from(rest, 5).trim()
+    }
+
+    if rest.starts_with("linear ") {
+        rest = slice_from(rest, 7).trim()
+    } else if rest.starts_with("shareable ") {
+        rest = slice_from(rest, 10).trim()
+    }
+
+    if rest.starts_with("fn ") { return .Some((vis, .Fn, read_name_at(rest, 3))) }
+    if rest.starts_with("struct ") { return .Some((vis, .Struct, read_name_at(rest, 7))) }
+    if rest.starts_with("enum ") { return .Some((vis, .Enum, read_name_at(rest, 5))) }
+    if rest.starts_with("trait ") { return .Some((vis, .Trait, read_name_at(rest, 6))) }
+    if rest.starts_with("service ") { return .Some((vis, .Service, read_name_at(rest, 8))) }
+    if rest.starts_with("layer ") { return .Some((vis, .Layer, read_name_at(rest, 6))) }
+    if rest.starts_with("bundle ") { return .Some((vis, .Bundle, read_name_at(rest, 7))) }
+    if rest.starts_with("const ") { return .Some((vis, .Const, read_name_at(rest, 6))) }
+    if rest.starts_with("type ") { return .Some((vis, .TypeAlias, read_name_at(rest, 5))) }
+    .None
+}
+
+/// Extracts the clean signature header up to the body `{`, preserving `needs { ... }`, `fails { ... }`, and `ensures { ... }`.
+priv fn extract_signature(full_def: str, kind: ItemKind) -> str {
+    if kind == .Const || kind == .TypeAlias || kind == .Bundle {
+        let first_nl = full_def.find("\n") ?? full_def.len()
+        let b = std.bytes.of_str(full_def)
+        let sb = std.bytes.Bytes.with_capacity(first_nl)
+        sb.push_bytes(b.view_of()[0..first_nl])
+        return normalize_ws(sb.to_str() ?? "")
+    }
+    let norm = normalize_ws(full_def)
+    let bytes = std.bytes.of_str(norm)
+    let i: u64 = 0
+    while i < bytes.len() {
+        if bytes[i] == '{' {
+            let prefix_b = std.bytes.Bytes.with_capacity(i)
+            prefix_b.push_bytes(bytes.view_of()[0..i])
+            let prefix = (prefix_b.to_str() ?? "").trim()
+            if prefix.ends_with("needs") || prefix.ends_with("fails") ||
+                prefix.ends_with("ensures") || prefix.ends_with("from") {
+                let d: u64 = 1
+                i += 1
+                while i < bytes.len() && d > 0 {
+                    if bytes[i] == '{' { d += 1 }
+                    else if bytes[i] == '}' { d -= 1 }
+                    i += 1
+                }
+                continue
+            }
+            return prefix
+        }
+        i += 1
+    }
+    norm
+}
+
+/// Parses all top-level documentable Blood items from a single source string.
+pub fn parse_source(file: str, src: str, include_private: bool) -> Vec<DocItem> {
+    let items: Vec<DocItem> = []
+    let lines = src.lines()
+    let n = lines.len()
+    let current_ns = "root"
+    let depth: i64 = 0
+    let pending_docs: Vec<str> = []
+    let i: u64 = 0
+
+    while i < n {
+        let line = lines[i]
+        let raw_trimmed = line.trim()
+
+        // Capture `///` doc comments at top level
+        if depth == 0 && raw_trimmed.starts_with("///") {
+            let body = slice_from(raw_trimmed, 3)
+            let cleaned = if body.starts_with(" ") { slice_from(body, 1) } else { body }
+            pending_docs.push(cleaned)
+            i += 1
+            continue
+        }
+
+        // Preserve doc comments across `@derive(...)` or other `@...` attribute lines
+        if depth == 0 && raw_trimmed.starts_with("@") {
+            i += 1
+            continue
+        }
+
+        let clean = strip_line_comment(line)
+        let trimmed = clean.trim()
+
+        if depth == 0 && trimmed.is_empty() {
+            // Blank line or plain `//` comment clears pending doc comments
+            pending_docs.clear()
+            i += 1
+            continue
+        }
+
+        if depth == 0 && trimmed.starts_with("namespace ") {
+            let ns = read_name_at(trimmed, 10)
+            if !ns.is_empty() {
+                current_ns = ns
+            }
+            pending_docs.clear()
+            i += 1
+            continue
+        }
+
+        if depth == 0 {
+            if match_item_start(trimmed) is .Some((vis, kind, name)) && !name.is_empty() {
+                let doc_text = std.text.join(pending_docs, "\n").trim()
+                pending_docs.clear()
+
+                let start_line = i + 1
+                let buf = std.bytes.Bytes.with_capacity(256)
+                buf.push_str(clean)
+                let d = brace_delta(line)
+                let saw_brace = clean.contains("{")
+                let j = i + 1
+
+                if kind == .Const || kind == .TypeAlias || kind == .Bundle {
+                    while j < n && d > 0 {
+                        buf.push_str("\n")
+                        buf.push_str(strip_line_comment(lines[j]))
+                        d += brace_delta(lines[j])
+                        j += 1
+                    }
+                } else {
+                    while j < n && !saw_brace && !clean.ends_with(";") {
+                        let cl = strip_line_comment(lines[j])
+                        buf.push_str("\n")
+                        buf.push_str(cl)
+                        if cl.contains("{") { saw_brace = true }
+                        d += brace_delta(lines[j])
+                        j += 1
+                    }
+                    while j < n && d > 0 {
+                        buf.push_str("\n")
+                        buf.push_str(strip_line_comment(lines[j]))
+                        d += brace_delta(lines[j])
+                        j += 1
+                    }
+                }
+
+                let include_item = include_private || vis == .Pub
+                if include_item {
+                    let full_text = buf.to_str() ?? ""
+                    let sig = extract_signature(full_text, kind)
+                    let needs = extract_brace_clause(sig, "needs")
+                    let fails = extract_brace_clause(sig, "fails")
+                    let is_pure = kind == .Fn && needs.len() == 0
+                    let qname = if current_ns == "root" { name.clone() } else { "${current_ns}.${name}" }
+
+                    items.push(DocItem {
+                        kind
+                        name
+                        qualified_name: qname
+                        namespace_name: current_ns.clone()
+                        file: file.clone()
+                        line: start_line
+                        visibility: vis
+                        signature: sig
+                        doc_comment: doc_text
+                        needs
+                        fails
+                        is_pure
+                    })
+                }
+
+                i = j
+                depth = 0
+                continue
+            }
+            pending_docs.clear()
+        }
+
+        depth += brace_delta(line)
+        if depth < 0 { depth = 0 }
+        i += 1
+    }
+
+    items
+}
+
+/// Returns true if a directory name should be skipped during recursive Blood discovery.
+pub fn should_skip_dir(name: str) -> bool {
+    name == ".git" || name == ".blood" || name == "target" ||
+        name == "node_modules" || name == ".github"
+}
+
+/// Returns true if a `.blood` filename should be documented (skipping tests and manifests).
+pub fn should_doc_file(name: str) -> bool {
+    if !name.ends_with(".blood") { return false }
+    if name == "package.blood" || name == "workspace.blood" || name == "tests.blood" {
+        return false
+    }
+    if name.ends_with("_tests.blood") || name.ends_with("_test.blood") {
+        return false
+    }
+    true
+}
+
+priv fn collect_blood_files_rec(
+    base_root: str,
+    rel_dir: str,
+    mut out: Vec<str>
+) needs { std.sys.Fs } fails { std.sys.IoError } {
+    let full_dir = if rel_dir.is_empty() { base_root.clone() } else { std.path.join(base_root, rel_dir) }
+    let entries = std.sys.Fs.list(full_dir)?
+    let names: Vec<str> = []
+    let kinds: Map<str, std.sys.FileKind> = Map.new()
+    for e in entries {
+        let nm = e.name.clone()
+        names.push(nm.clone())
+        kinds.insert(move nm, e.kind)
+    }
+    names.sort()
+
+    for name in names {
+        let kind = kinds.lookup(name) ?? std.sys.FileKind.Other
+        let rel_path = if rel_dir.is_empty() { name.clone() } else { std.path.join(rel_dir, name) }
+        if kind == .Dir {
+            if !should_skip_dir(name) {
+                collect_blood_files_rec(base_root, rel_path, mut out)?
+            }
+        } else if kind == .File {
+            if should_doc_file(name) {
+                out.push(rel_path)
+            }
+        }
+    }
+}
+
+/// Discovers and parses all documentable `.blood` files under `root`.
+/// Returns `(files_scanned, items)`.
+pub fn parse_project(root: str, include_private: bool) -> (u64, Vec<DocItem>)
+    needs { std.sys.Fs }
+    fails { std.sys.IoError, SerumError }
+{
+    if !std.sys.Fs.exists(root)? {
+        fail SerumError { message: "path does not exist: $root" }
+    }
+    let rel_files: Vec<str> = []
+    collect_blood_files_rec(root, "", mut rel_files)?
+    rel_files.sort()
+
+    let all_items: Vec<DocItem> = []
+    let scanned: u64 = 0
+    for rel in rel_files {
+        let full_path = std.path.join(root, rel)
+        let src = try {
+            std.sys.Fs.read_text(full_path)?
+        } catch {
+            std.Malformed { .. } => continue
+            std.sys.IoError { path, kind } => fail std.sys.IoError { path, kind }
+        }
+        scanned += 1
+        let file_items = parse_source(rel, src, include_private)
+        for item in move file_items {
+            all_items.push(move item)
+        }
+    }
+    (scanned, all_items)
+}
+
+/// Computes summary statistics for a set of documented items.
+pub fn compute_stats(title: str, root: str, out_dir: str, files_scanned: u64, items: [DocItem]) -> SiteStats {
+    let ns_set: Set<str> = Set.new()
+    let pub_items: u64 = 0
+    let pure_fns: u64 = 0
+    let effectful_fns: u64 = 0
+    let fallible_items: u64 = 0
+    let types_count: u64 = 0
+    let services_layers_count: u64 = 0
+
+    for item in items {
+        let _ = ns_set.insert(item.namespace_name.clone())
+        if item.visibility == .Pub { pub_items += 1 }
+        if item.kind == .Fn {
+            if item.is_pure { pure_fns += 1 } else { effectful_fns += 1 }
+        }
+        if item.fails.len() > 0 { fallible_items += 1 }
+        if item.kind.is_type_kind() { types_count += 1 }
+        if item.kind.is_service_or_layer() { services_layers_count += 1 }
+    }
+
+    SiteStats {
+        title: title.clone()
+        root: root.clone()
+        out_dir: out_dir.clone()
+        files_scanned
+        namespaces: ns_set.len()
+        total_items: items.len()
+        pub_items
+        pure_fns
+        effectful_fns
+        fallible_items
+        types_count
+        services_layers_count
+    }
+}
+
+/// Infers a clean package title from `package.blood` or the root directory name.
+pub fn infer_project_title(root: str) -> str needs { std.sys.Fs } {
+    let pkg_path = std.path.join(root, "package.blood")
+    if std.sys.Fs.exists(pkg_path) ?? false {
+        let txt_opt: Option<str> = try std.sys.Fs.read_text(pkg_path)
+        if txt_opt is .Some(txt) {
+            let pos = txt.find("name:") ?? txt.len()
+            if pos < txt.len() {
+                let q1 = txt.find_from("\"", pos) ?? txt.len()
+                if q1 + 1 < txt.len() {
+                    let q2 = txt.find_from("\"", q1 + 1) ?? txt.len()
+                    if q2 > q1 + 1 && q2 < txt.len() {
+                        let b = std.bytes.of_str(txt)
+                        let nb = std.bytes.Bytes.with_capacity(q2 - (q1 + 1))
+                        nb.push_bytes(b.view_of()[(q1 + 1)..q2])
+                        let pkg_name = nb.to_str() ?? ""
+                        if !pkg_name.is_empty() {
+                            return "$pkg_name API Docs"
+                        }
+                    }
+                }
+            }
+        }
+    }
+    "Blood API Docs"
+}

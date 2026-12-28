@@ -1,0 +1,160 @@
+namespace serum
+
+@derive(Copy, Eq)
+pub enum CliCmd {
+    Build
+    Llms
+    Mcp
+    Help
+    Version
+}
+
+pub struct ParsedCli {
+    pub cmd: CliCmd = .Build
+    pub cfg: SerumConfig = SerumConfig {}
+}
+
+priv fn help_text() -> str {
+    let out = std.bytes.Bytes.with_capacity(1024)
+    out.push_str("serum v$VERSION — Static API Documentation Generator & llms.txt Exporter for Blood\n\n")
+    out.push_str("USAGE:\n")
+    out.push_str("  serum build [PATH] [OPTIONS]   Build static HTML API docs + llms.txt\n")
+    out.push_str("  serum llms [PATH] [OPTIONS]    Print compact llms.txt API reference to stdout\n")
+    out.push_str("  serum mcp                      Start the MCP stdio server for coding agents\n\n")
+    out.push_str("OPTIONS:\n")
+    out.push_str("  -o, --out <DIR>        Output directory for generated docs (default: docs-api)\n")
+    out.push_str("  --title <NAME>         Custom site title (default: inferred from package.blood)\n")
+    out.push_str("  --include-private      Include priv and bare items in documentation\n")
+    out.push_str("  -h, --help             Show this help\n")
+    out.push_str("  -V, --version          Show version\n")
+    out.to_str() ?? ""
+}
+
+/// Parses CLI arguments into a command and `SerumConfig`.
+pub fn parse_cli(args: [str]) -> ParsedCli fails { SerumError } {
+    if args.len() == 0 {
+        return ParsedCli { cmd: .Help }
+    }
+
+    let first = args[0]
+    if first == "-h" || first == "--help" || first == "help" {
+        return ParsedCli { cmd: .Help }
+    }
+    if first == "-V" || first == "--version" || first == "version" {
+        return ParsedCli { cmd: .Version }
+    }
+    if first == "mcp" {
+        return ParsedCli { cmd: .Mcp }
+    }
+
+    let cmd = if first == "build" {
+        CliCmd.Build
+    } else if first == "llms" {
+        CliCmd.Llms
+    } else {
+        fail SerumError { message: "unknown command '$first' (expected build, llms, or mcp; try `serum --help`)" }
+    }
+
+    let root = "."
+    let out_dir = "docs-api"
+    let include_private = false
+    let title = ""
+    let saw_path = false
+    let i: u64 = 1
+
+    while i < args.len() {
+        let a = args[i]
+        if a == "-h" || a == "--help" {
+            return ParsedCli { cmd: .Help }
+        } else if a == "-V" || a == "--version" {
+            return ParsedCli { cmd: .Version }
+        } else if a == "-o" || a == "--out" {
+            i += 1
+            if i >= args.len() { fail SerumError { message: "$a requires an output directory" } }
+            out_dir = args[i].clone()
+        } else if a == "--title" {
+            i += 1
+            if i >= args.len() { fail SerumError { message: "--title requires a value" } }
+            title = args[i].clone()
+        } else if a == "--include-private" {
+            include_private = true
+        } else if a.starts_with("-") {
+            fail SerumError { message: "unknown option '$a' (try `serum --help`)" }
+        } else if !saw_path {
+            root = a.clone()
+            saw_path = true
+        } else {
+            fail SerumError { message: "unexpected positional argument '$a'" }
+        }
+        i += 1
+    }
+
+    ParsedCli {
+        cmd
+        cfg: SerumConfig {
+            root
+            out_dir
+            include_private
+            title
+        }
+    }
+}
+
+priv fn write_stdout(s: str) needs { std.sys.Stdio } {
+    try {
+        let _ = std.sys.Stdio.write_out_or_broken_pipe(std.bytes.of_str(s).view_of())?
+    } catch {
+        std.sys.IoError { kind, .. } => std.sys.Stdio.eprintln("serum: stdout error: $kind")
+    }
+}
+
+pub fn main() -> u8 needs { std.sys.Env, std.sys.Fs, std.sys.Stdio } {
+    let args = std.os.args()
+    let parsed = try {
+        parse_cli(args.view_of())?
+    } catch {
+        SerumError { message } => {
+            std.sys.Stdio.eprintln("serum: $message")
+            return 2
+        }
+    }
+
+    match parsed.cmd {
+        .Help => { write_stdout(help_text()); 0 }
+        .Version => { write_stdout("serum $VERSION\n"); 0 }
+        .Mcp => serve_mcp()
+        .Llms => {
+            try {
+                let md = export_llms_txt(parsed.cfg)?
+                write_stdout(md)
+                0
+            } catch {
+                SerumError { message } => {
+                    std.sys.Stdio.eprintln("serum: $message")
+                    2
+                }
+                std.sys.IoError { path, kind } => {
+                    std.sys.Stdio.eprintln("serum: io error on '$path': $kind")
+                    2
+                }
+            }
+        }
+        .Build => {
+            try {
+                let stats = build_site(parsed.cfg)?
+                let msg = "Built ${stats.title} -> ${stats.out_dir}/index.html & llms.txt (${stats.total_items} items across ${stats.files_scanned} files: ${stats.pure_fns} pure, ${stats.effectful_fns} effectful, ${stats.fallible_items} fallible)\n"
+                write_stdout(msg)
+                0
+            } catch {
+                SerumError { message } => {
+                    std.sys.Stdio.eprintln("serum: $message")
+                    2
+                }
+                std.sys.IoError { path, kind } => {
+                    std.sys.Stdio.eprintln("serum: io error on '$path': $kind")
+                    2
+                }
+            }
+        }
+    }
+}

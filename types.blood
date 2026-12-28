@@ -1,0 +1,120 @@
+namespace serum
+
+pub const VERSION: str = "1.0.0"
+
+/// Error returned by Serum parsing, generation, or CLI commands.
+@derive(Show)
+pub struct SerumError {
+    pub message: str
+}
+
+/// Kind of top-level Blood item documented by Serum.
+@derive(Copy, Eq, Show)
+pub enum ItemKind {
+    Fn
+    Struct
+    Enum
+    Trait
+    Service
+    Layer
+    Bundle
+    Const
+    TypeAlias
+}
+
+/// Short lowercase keyword slug for an item kind.
+pub fn ItemKind.slug(k: ItemKind) -> str {
+    match k {
+        .Fn => "fn"
+        .Struct => "struct"
+        .Enum => "enum"
+        .Trait => "trait"
+        .Service => "service"
+        .Layer => "layer"
+        .Bundle => "bundle"
+        .Const => "const"
+        .TypeAlias => "type"
+    }
+}
+
+/// Human-readable plural group title for an item kind.
+pub fn ItemKind.group_label(k: ItemKind) -> str {
+    match k {
+        .Fn => "Functions"
+        .Struct => "Structs"
+        .Enum => "Enums"
+        .Trait => "Traits"
+        .Service => "Services"
+        .Layer => "Layers"
+        .Bundle => "Bundles"
+        .Const => "Constants"
+        .TypeAlias => "Type Aliases"
+    }
+}
+
+/// True when the item kind represents a type declaration.
+pub fn ItemKind.is_type_kind(k: ItemKind) -> bool {
+    k == .Struct || k == .Enum || k == .Trait || k == .TypeAlias
+}
+
+/// True when the item kind represents an effect/capability architectural construct.
+pub fn ItemKind.is_service_or_layer(k: ItemKind) -> bool {
+    k == .Service || k == .Layer || k == .Bundle
+}
+
+/// Visibility modifier of a documented Blood item.
+@derive(Copy, Eq, Show)
+pub enum Visibility {
+    Pub
+    Priv
+    Bare
+}
+
+/// Printable visibility label.
+pub fn Visibility.label(v: Visibility) -> str {
+    match v {
+        .Pub => "pub"
+        .Priv => "priv"
+        .Bare => "bare"
+    }
+}
+
+/// A parsed top-level Blood API item with doc comments, signature, and effect metadata.
+pub struct DocItem {
+    pub kind: ItemKind
+    pub name: str
+    pub qualified_name: str
+    pub namespace_name: str
+    pub file: str
+    pub line: u64
+    pub visibility: Visibility
+    pub signature: str
+    pub doc_comment: str
+    pub needs: Vec<str>
+    pub fails: Vec<str>
+    pub is_pure: bool
+}
+
+/// Configuration for building API documentation or exporting `llms.txt`.
+pub struct SerumConfig {
+    pub root: str = "."
+    pub out_dir: str = "docs-api"
+    pub include_private: bool = false
+    pub title: str = ""
+}
+
+/// Summary statistics for a generated Serum documentation site.
+pub struct SiteStats {
+    pub title: str
+    pub root: str
+    pub out_dir: str
+    pub files_scanned: u64
+    pub namespaces: u64
+    pub total_items: u64
+    pub pub_items: u64
+    pub pure_fns: u64
+    pub effectful_fns: u64
+    pub fallible_items: u64
+    pub types_count: u64
+    pub services_layers_count: u64
+}

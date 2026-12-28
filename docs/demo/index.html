@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lancet API Docs — Serum</title>
+<style>
+:root{--bg:#08080c;--bg-panel:#0f1018;--bg-card:#141520;--bg-code:#0b0c12;--border:#232536;--border-hi:#3a1f28;--text:#ececf4;--muted:#9093ad;--crimson:#dc2626;--crimson-hi:#ef4444;--crimson-soft:rgba(220,38,38,0.14);--emerald:#10b981;--emerald-soft:rgba(16,185,129,0.14);--amber:#f59e0b;--amber-soft:rgba(245,158,11,0.14);--rose:#fb7185;--rose-soft:rgba(251,113,133,0.14);--cyan:#38bdf8;--cyan-soft:rgba(56,189,248,0.14);--violet:#a78bfa;--violet-soft:rgba(167,139,250,0.14);}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;}
+body{background:radial-gradient(circle at 12% 0%,rgba(220,38,38,0.09),transparent 36%),var(--bg);min-height:100vh;line-height:1.55;}
+code,pre,.mono{font-family:'JetBrains Mono','Fira Code',ui-monospace,SFMono-Regular,monospace;}
+.topbar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:16px;padding:12px 24px;background:rgba(8,8,12,0.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:700;font-size:15px;white-space:nowrap;}
+.drop{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,#ef4444,#991b1b);display:grid;place-items:center;font-size:13px;font-weight:800;color:#fff;box-shadow:0 0 18px rgba(220,38,38,0.45);}
+.search-wrap{position:relative;flex:1;max-width:560px;}
+.search-wrap input{width:100%;padding:9px 44px 9px 14px;border-radius:8px;border:1px solid var(--border);background:var(--bg-panel);color:var(--text);font-size:14px;outline:none;transition:border-color .15s,box-shadow .15s;}
+.search-wrap input:focus{border-color:var(--crimson-hi);box-shadow:0 0 0 3px rgba(220,38,38,0.18);}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);padding:2px 7px;border-radius:5px;border:1px solid var(--border);color:var(--muted);font-size:11px;background:var(--bg-code);pointer-events:none;}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;}
+.btn-llms{padding:7px 12px;border-radius:7px;border:1px solid var(--border-hi);background:var(--crimson-soft);color:#fca5a5;text-decoration:none;font-size:12px;font-weight:600;white-space:nowrap;}
+.btn-llms:hover{background:rgba(220,38,38,0.25);color:#fff;}
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr);max-width:1440px;margin:0 auto;}
+.sidebar{position:sticky;top:59px;height:calc(100vh - 59px);overflow-y:auto;padding:20px 16px 40px;border-right:1px solid var(--border);background:rgba(15,16,24,0.55);}
+.side-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:10px;}
+.ns-group{margin-bottom:16px;}
+.ns-link{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;border-radius:6px;color:var(--text);text-decoration:none;font-size:13px;font-weight:600;}
+.ns-link:hover{background:rgba(255,255,255,0.05);}
+.ns-count{font-size:11px;color:var(--muted);background:var(--bg-code);padding:1px 6px;border-radius:999px;border:1px solid var(--border);}
+.side-items{list-style:none;margin-top:4px;padding-left:8px;border-left:1px solid var(--border);}
+.side-items a{display:flex;align-items:center;gap:6px;padding:3px 8px;border-radius:5px;color:var(--muted);text-decoration:none;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.side-items a:hover{color:var(--text);background:rgba(255,255,255,0.04);}
+.kind-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;}
+.dot-fn{background:var(--crimson-hi);}.dot-struct,.dot-enum,.dot-trait,.dot-type{background:var(--cyan);}.dot-service,.dot-layer,.dot-bundle{background:var(--violet);}.dot-const{background:var(--amber);}
+.main{padding:28px 36px 80px;min-width:0;}
+.hero{margin-bottom:24px;}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;}
+.hero p{color:var(--muted);font-size:14px;}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 22px;}
+.stat{background:var(--bg-panel);border:1px solid var(--border);border-radius:10px;padding:12px 14px;}
+.stat-val{font-size:22px;font-weight:800;color:var(--text);}
+.stat-val.pure{color:var(--emerald);}.stat-val.eff{color:var(--amber);}.stat-val.fail{color:var(--rose);}
+.stat-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px;}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px;align-items:center;}
+.pill{cursor:pointer;border:1px solid var(--border);background:var(--bg-panel);color:var(--muted);padding:7px 13px;border-radius:999px;font-size:12px;font-weight:600;transition:all .15s;}
+.pill:hover{border-color:var(--crimson);color:var(--text);}
+.pill.active{background:var(--crimson);border-color:var(--crimson-hi);color:#fff;box-shadow:0 0 14px rgba(220,38,38,0.35);}
+.result-meta{margin-left:auto;font-size:12px;color:var(--muted);}
+.ns-section{margin-bottom:36px;}
+.ns-heading{font-size:19px;font-weight:700;padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.ns-heading span{font-size:12px;font-weight:600;color:var(--crimson-hi);background:var(--crimson-soft);padding:2px 8px;border-radius:6px;border:1px solid var(--border-hi);}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:12px;padding:18px 20px;margin-bottom:14px;transition:border-color .15s;}
+.card:hover{border-color:#363a52;}
+.card-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px;}
+.item-name{font-size:16px;font-weight:700;color:var(--text);text-decoration:none;}
+.item-name:hover{color:#fca5a5;}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.02em;}
+.b-kind{background:var(--cyan-soft);color:var(--cyan);}
+.b-kind-fn{background:var(--crimson-soft);color:#fca5a5;}
+.b-kind-svc{background:var(--violet-soft);color:var(--violet);}
+.b-pub{background:rgba(255,255,255,0.06);color:#d4d6e8;border:1px solid var(--border);}
+.b-pure{background:var(--emerald-soft);color:var(--emerald);border:1px solid rgba(16,185,129,0.28);}
+.b-needs{background:var(--amber-soft);color:var(--amber);border:1px solid rgba(245,158,11,0.28);}
+.b-fails{background:var(--rose-soft);color:var(--rose);border:1px solid rgba(251,113,133,0.28);}
+.src-loc{margin-left:auto;font-size:11px;color:var(--muted);}
+.sig{background:var(--bg-code);border:1px solid var(--border);border-radius:8px;padding:12px 14px;overflow-x:auto;font-size:13px;color:#e2e4f0;line-height:1.5;}
+.doc{margin-top:12px;color:#c7c9dc;font-size:14px;}
+.doc p{margin-bottom:8px;}.doc p:last-child{margin-bottom:0;}
+.doc code{background:var(--bg-code);border:1px solid var(--border);padding:1px 5px;border-radius:4px;font-size:12.5px;color:#fca5a5;}
+.empty{display:none;text-align:center;padding:48px 20px;color:var(--muted);border:1px dashed var(--border);border-radius:12px;}
+.footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}
+.footer a{color:#fca5a5;text-decoration:none;}
+@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}.main{padding:20px 16px 60px;}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#top"><span class="drop">S</span><span>Lancet API Docs</span></a>
+  <div class="search-wrap"><input id="serum-search" type="search" placeholder="Search functions, structs, effects, docs..." autocomplete="off"><span class="kbd">/</span></div>
+  <div class="top-actions"><a class="btn-llms" href="llms.txt">llms.txt</a></div>
+</header>
+<div id="top" class="layout">
+<aside class="sidebar">
+  <div class="side-title">Namespaces</div>
+  <div class="ns-group">
+    <a class="ns-link" href="#ns-lancet"><span>lancet</span><span class="ns-count">72</span></a>
+    <ul class="side-items">
+      <li><a href="#item-lancet-CachedVerdict-4"><span class="kind-dot dot-struct"></span><span>CachedVerdict</span></a></li>
+      <li><a href="#item-lancet-u64_to_hex-12"><span class="kind-dot dot-fn"></span><span>u64_to_hex</span></a></li>
+      <li><a href="#item-lancet-mutant_cache_key-26"><span class="kind-dot dot-fn"></span><span>mutant_cache_key</span></a></li>
+      <li><a href="#item-lancet-resolve_cache_path-51"><span class="kind-dot dot-fn"></span><span>resolve_cache_path</span></a></li>
+      <li><a href="#item-lancet-parse_cache_json-64"><span class="kind-dot dot-fn"></span><span>parse_cache_json</span></a></li>
+      <li><a href="#item-lancet-encode_cache_json-90"><span class="kind-dot dot-fn"></span><span>encode_cache_json</span></a></li>
+      <li><a href="#item-lancet-load_verdict_cache-119"><span class="kind-dot dot-fn"></span><span>load_verdict_cache</span></a></li>
+      <li><a href="#item-lancet-save_verdict_cache-137"><span class="kind-dot dot-fn"></span><span>save_verdict_cache</span></a></li>
+      <li><a href="#item-lancet-ProjectConfig-4"><span class="kind-dot dot-struct"></span><span>ProjectConfig</span></a></li>
+      <li><a href="#item-lancet-parse_project_config-35"><span class="kind-dot dot-fn"></span><span>parse_project_config</span></a></li>
+      <li><a href="#item-lancet-CliOverrides-80"><span class="kind-dot dot-struct"></span><span>CliOverrides</span></a></li>
+      <li><a href="#item-lancet-load_and_merge_config-91"><span class="kind-dot dot-fn"></span><span>load_and_merge_config</span></a></li>
+      <li><a href="#item-lancet-should_skip_dir-4"><span class="kind-dot dot-fn"></span><span>should_skip_dir</span></a></li>
+      <li><a href="#item-lancet-is_skipped_blood_file-11"><span class="kind-dot dot-fn"></span><span>is_skipped_blood_file</span></a></li>
+      <li><a href="#item-lancet-git_changed_files-58"><span class="kind-dot dot-fn"></span><span>git_changed_files</span></a></li>
+      <li><a href="#item-lancet-parse_git_diff_lines-100"><span class="kind-dot dot-fn"></span><span>parse_git_diff_lines</span></a></li>
+      <li><a href="#item-lancet-git_changed_lines-165"><span class="kind-dot dot-fn"></span><span>git_changed_lines</span></a></li>
+      <li><a href="#item-lancet-discover_source_files-180"><span class="kind-dot dot-fn"></span><span>discover_source_files</span></a></li>
+      <li><a href="#item-lancet-discover_source_files_with_excludes-189"><span class="kind-dot dot-fn"></span><span>discover_source_files_with_excludes</span></a></li>
+      <li><a href="#item-lancet-discover_functions-210"><span class="kind-dot dot-fn"></span><span>discover_functions</span></a></li>
+      <li><a href="#item-lancet-parse_map_sigs_json-229"><span class="kind-dot dot-fn"></span><span>parse_map_sigs_json</span></a></li>
+      <li><a href="#item-lancet-TargetReachability-254"><span class="kind-dot dot-struct"></span><span>TargetReachability</span></a></li>
+      <li><a href="#item-lancet-parse_target_reachability-261"><span class="kind-dot dot-fn"></span><span>parse_target_reachability</span></a></li>
+      <li><a href="#item-lancet-query_target_reachability-306"><span class="kind-dot dot-fn"></span><span>query_target_reachability</span></a></li>
+      <li><a href="#item-lancet-parse_test_list_count-327"><span class="kind-dot dot-fn"></span><span>parse_test_list_count</span></a></li>
+      <li><a href="#item-lancet-plan_project_mutants-335"><span class="kind-dot dot-fn"></span><span>plan_project_mutants</span></a></li>
+      <li><a href="#item-lancet-tokenize-23"><span class="kind-dot dot-fn"></span><span>tokenize</span></a></li>
+      <li><a href="#item-lancet-parse_args-56"><span class="kind-dot dot-fn"></span><span>parse_args</span></a></li>
+      <li><a href="#item-lancet-main-281"><span class="kind-dot dot-fn"></span><span>main</span></a></li>
+      <li><a href="#item-lancet-parse_kinds_csv-23"><span class="kind-dot dot-fn"></span><span>parse_kinds_csv</span></a></li>
+      <li><a href="#item-lancet-mcp_tools_list_json-67"><span class="kind-dot dot-fn"></span><span>mcp_tools_list_json</span></a></li>
+      <li><a href="#item-lancet-handle_mcp_request-96"><span class="kind-dot dot-fn"></span><span>handle_mcp_request</span></a></li>
+      <li><a href="#item-lancet-serve_mcp-226"><span class="kind-dot dot-fn"></span><span>serve_mcp</span></a></li>
+      <li><a href="#item-lancet-extract_line-145"><span class="kind-dot dot-fn"></span><span>extract_line</span></a></li>
+      <li><a href="#item-lancet-apply_mutant-170"><span class="kind-dot dot-fn"></span><span>apply_mutant</span></a></li>
+      <li><a href="#item-lancet-plan_mutations_with_excludes-524"><span class="kind-dot dot-fn"></span><span>plan_mutations_with_excludes</span></a></li>
+      <li><a href="#item-lancet-format_score-8"><span class="kind-dot dot-fn"></span><span>format_score</span></a></li>
+      <li><a href="#item-lancet-format_list_text-108"><span class="kind-dot dot-fn"></span><span>format_list_text</span></a></li>
+      <li><a href="#item-lancet-format_list_json-133"><span class="kind-dot dot-fn"></span><span>format_list_json</span></a></li>
+      <li><a href="#item-lancet-format_run_text-187"><span class="kind-dot dot-fn"></span><span>format_run_text</span></a></li>
+      <li><a href="#item-lancet-format_run_json-259"><span class="kind-dot dot-fn"></span><span>format_run_json</span></a></li>
+      <li><a href="#item-lancet-format_run_markdown-310"><span class="kind-dot dot-fn"></span><span>format_run_markdown</span></a></li>
+      <li><a href="#item-lancet-classify_blood_test_output-51"><span class="kind-dot dot-fn"></span><span>classify_blood_test_output</span></a></li>
+      <li><a href="#item-lancet-execute_single_mutant-190"><span class="kind-dot dot-fn"></span><span>execute_single_mutant</span></a></li>
+      <li><a href="#item-lancet-rerun_single_mutant-286"><span class="kind-dot dot-fn"></span><span>rerun_single_mutant</span></a></li>
+      <li><a href="#item-lancet-run_mutations-316"><span class="kind-dot dot-fn"></span><span>run_mutations</span></a></li>
+      <li><a href="#item-lancet-TuiFilter-5"><span class="kind-dot dot-enum"></span><span>TuiFilter</span></a></li>
+      <li><a href="#item-lancet-TuiFilter-label-13"><span class="kind-dot dot-fn"></span><span>TuiFilter.label</span></a></li>
+      <li><a href="#item-lancet-TuiState-23"><span class="kind-dot dot-struct"></span><span>TuiState</span></a></li>
+      <li><a href="#item-lancet-matches_tui_filter-34"><span class="kind-dot dot-fn"></span><span>matches_tui_filter</span></a></li>
+      <li><a href="#item-lancet-tui_visible_indices-44"><span class="kind-dot dot-fn"></span><span>tui_visible_indices</span></a></li>
+      <li><a href="#item-lancet-render_tui_frame-80"><span class="kind-dot dot-fn"></span><span>render_tui_frame</span></a></li>
+      <li><a href="#item-lancet-step_tui_key-185"><span class="kind-dot dot-fn"></span><span>step_tui_key</span></a></li>
+      <li><a href="#item-lancet-run_tui-296"><span class="kind-dot dot-fn"></span><span>run_tui</span></a></li>
+      <li><a href="#item-lancet-VERSION-3"><span class="kind-dot dot-const"></span><span>VERSION</span></a></li>
+      <li><a href="#item-lancet-LancetError-7"><span class="kind-dot dot-struct"></span><span>LancetError</span></a></li>
+      <li><a href="#item-lancet-TokenKind-13"><span class="kind-dot dot-enum"></span><span>TokenKind</span></a></li>
+      <li><a href="#item-lancet-Token-70"><span class="kind-dot dot-struct"></span><span>Token</span></a></li>
+      <li><a href="#item-lancet-MutationKind-81"><span class="kind-dot dot-enum"></span><span>MutationKind</span></a></li>
+      <li><a href="#item-lancet-MutationKind-slug-95"><span class="kind-dot dot-fn"></span><span>MutationKind.slug</span></a></li>
+      <li><a href="#item-lancet-parse_mutation_kind-111"><span class="kind-dot dot-fn"></span><span>parse_mutation_kind</span></a></li>
+      <li><a href="#item-lancet-Mutant-127"><span class="kind-dot dot-struct"></span><span>Mutant</span></a></li>
+      <li><a href="#item-lancet-Outcome-145"><span class="kind-dot dot-enum"></span><span>Outcome</span></a></li>
+      <li><a href="#item-lancet-Outcome-label-154"><span class="kind-dot dot-fn"></span><span>Outcome.label</span></a></li>
+      <li><a href="#item-lancet-parse_outcome-165"><span class="kind-dot dot-fn"></span><span>parse_outcome</span></a></li>
+      <li><a href="#item-lancet-MutantResult-175"><span class="kind-dot dot-struct"></span><span>MutantResult</span></a></li>
+      <li><a href="#item-lancet-FunctionInfo-185"><span class="kind-dot dot-struct"></span><span>FunctionInfo</span></a></li>
+      <li><a href="#item-lancet-OutputFormat-196"><span class="kind-dot dot-enum"></span><span>OutputFormat</span></a></li>
+      <li><a href="#item-lancet-RunConfig-203"><span class="kind-dot dot-struct"></span><span>RunConfig</span></a></li>
+      <li><a href="#item-lancet-RunSummary-232"><span class="kind-dot dot-struct"></span><span>RunSummary</span></a></li>
+      <li><a href="#item-lancet-RunSummary-score_pct-249"><span class="kind-dot dot-fn"></span><span>RunSummary.score_pct</span></a></li>
+      <li><a href="#item-lancet-RunSummary-score_tenths-257"><span class="kind-dot dot-fn"></span><span>RunSummary.score_tenths</span></a></li>
+    </ul>
+  </div>
+</aside>
+<main class="main">
+  <section class="hero">
+    <h1>Lancet API Docs</h1>
+    <p>Effect-aware Blood API documentation generated by <strong>Serum v1.0.0</strong>. Press <code class="mono">/</code> to search or filter by purity and capabilities.</p>
+  </section>
+  <section class="stats">
+    <div class="stat"><div class="stat-val">72</div><div class="stat-lbl">API Items</div></div>
+    <div class="stat"><div class="stat-val">11</div><div class="stat-lbl">Source Files</div></div>
+    <div class="stat"><div class="stat-val pure">36</div><div class="stat-lbl">Pure Fns</div></div>
+    <div class="stat"><div class="stat-val eff">18</div><div class="stat-lbl">Effectful Fns</div></div>
+    <div class="stat"><div class="stat-val fail">10</div><div class="stat-lbl">Fallible</div></div>
+    <div class="stat"><div class="stat-val">17</div><div class="stat-lbl">Types</div></div>
+  </section>
+  <div class="filters">
+    <button class="pill active" data-filter="all">All</button>
+    <button class="pill" data-filter="pure">Pure (needs {})</button>
+    <button class="pill" data-filter="effectful">Effectful</button>
+    <button class="pill" data-filter="fallible">Fallible</button>
+    <button class="pill" data-filter="services">Services &amp; Layers</button>
+    <button class="pill" data-filter="types">Types</button>
+    <span id="result-meta" class="result-meta"></span>
+  </div>
+  <div id="empty-state" class="empty">No API items match your current filter and search query.</div>
+  <section class="ns-section" id="ns-lancet">
+    <h2 class="ns-heading"><span>namespace</span> lancet</h2>
+    <article class="card" id="item-lancet-CachedVerdict-4" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.cachedverdict pub struct cachedverdict cached verdict for a single mutant keyed by content + reaching-test cone fingerprint. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-CachedVerdict-4">CachedVerdict</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">cache.blood:4</span>
+      </div>
+      <pre class="sig mono">pub struct CachedVerdict</pre>
+      <div class="doc"><p>Cached verdict for a single mutant keyed by content + reaching-test cone fingerprint.</p></div>
+    </article>
+    <article class="card" id="item-lancet-u64_to_hex-12" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.u64_to_hex pub fn u64_to_hex(v: u64) -&gt; str converts a u64 into a 16-char lowercase hex string. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-u64_to_hex-12">u64_to_hex</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">cache.blood:12</span>
+      </div>
+      <pre class="sig mono">pub fn u64_to_hex(v: u64) -&gt; str</pre>
+      <div class="doc"><p>Converts a u64 into a 16-char lowercase hex string.</p></div>
+    </article>
+    <article class="card" id="item-lancet-mutant_cache_key-26" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.mutant_cache_key pub fn mutant_cache_key( m: mutant, file_src: str, cones_fingerprint: str, engine: str, ) -&gt; str computes a stable cache key for a mutant given its source, reaching-test cone hash, and engine. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-mutant_cache_key-26">mutant_cache_key</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">cache.blood:26</span>
+      </div>
+      <pre class="sig mono">pub fn mutant_cache_key( m: Mutant, file_src: str, cones_fingerprint: str, engine: str, ) -&gt; str</pre>
+      <div class="doc"><p>Computes a stable cache key for a mutant given its source, reaching-test cone hash, and engine.</p></div>
+    </article>
+    <article class="card" id="item-lancet-resolve_cache_path-51" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.resolve_cache_path pub fn resolve_cache_path(abs_root: str) -&gt; option&lt;str&gt; needs { std.sys.env } resolves the cache file path under `$xdg_cache_home/lancet` or `$home/.cache/lancet`. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-resolve_cache_path-51">resolve_cache_path</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="src-loc mono">cache.blood:51</span>
+      </div>
+      <pre class="sig mono">pub fn resolve_cache_path(abs_root: str) -&gt; Option&lt;str&gt; needs { std.sys.Env }</pre>
+      <div class="doc"><p>Resolves the cache file path under <code>$XDG_CACHE_HOME/lancet</code> or <code>$HOME/.cache/lancet</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_cache_json-64" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_cache_json pub fn parse_cache_json(text: str) -&gt; map&lt;str, cachedverdict&gt; parses a cache json string into a map of `cache_key -&gt; cachedverdict`. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_cache_json-64">parse_cache_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">cache.blood:64</span>
+      </div>
+      <pre class="sig mono">pub fn parse_cache_json(text: str) -&gt; Map&lt;str, CachedVerdict&gt;</pre>
+      <div class="doc"><p>Parses a cache JSON string into a map of <code>cache_key -&gt; CachedVerdict</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-encode_cache_json-90" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.encode_cache_json pub fn encode_cache_json(cache: map&lt;str, cachedverdict&gt;) -&gt; str serializes the cache map into compact json. cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-encode_cache_json-90">encode_cache_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">cache.blood:90</span>
+      </div>
+      <pre class="sig mono">pub fn encode_cache_json(cache: Map&lt;str, CachedVerdict&gt;) -&gt; str</pre>
+      <div class="doc"><p>Serializes the cache map into compact JSON.</p></div>
+    </article>
+    <article class="card" id="item-lancet-load_verdict_cache-119" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.load_verdict_cache pub fn load_verdict_cache( abs_root: str, clear_cache: bool, ) -&gt; map&lt;str, cachedverdict&gt; needs { std.sys.env, std.sys.fs } loads the persistent verdict cache for `abs_root` (returns empty map on miss or error). cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-load_verdict_cache-119">load_verdict_cache</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="src-loc mono">cache.blood:119</span>
+      </div>
+      <pre class="sig mono">pub fn load_verdict_cache( abs_root: str, clear_cache: bool, ) -&gt; Map&lt;str, CachedVerdict&gt; needs { std.sys.Env, std.sys.Fs }</pre>
+      <div class="doc"><p>Loads the persistent verdict cache for <code>abs_root</code> (returns empty map on miss or error).</p></div>
+    </article>
+    <article class="card" id="item-lancet-save_verdict_cache-137" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.save_verdict_cache pub fn save_verdict_cache( abs_root: str, cache: map&lt;str, cachedverdict&gt;, ) needs { std.sys.env, std.sys.fs } persists the verdict cache to disk under `~/.cache/lancet/` (best-effort). cache.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-save_verdict_cache-137">save_verdict_cache</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="src-loc mono">cache.blood:137</span>
+      </div>
+      <pre class="sig mono">pub fn save_verdict_cache( abs_root: str, cache: Map&lt;str, CachedVerdict&gt;, ) needs { std.sys.Env, std.sys.Fs }</pre>
+      <div class="doc"><p>Persists the verdict cache to disk under <code>~/.cache/lancet/</code> (best-effort).</p></div>
+    </article>
+    <article class="card" id="item-lancet-ProjectConfig-4" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.projectconfig pub struct projectconfig project-level defaults loaded from `lancet.json`. config.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-ProjectConfig-4">ProjectConfig</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">config.blood:4</span>
+      </div>
+      <pre class="sig mono">pub struct ProjectConfig</pre>
+      <div class="doc"><p>Project-level defaults loaded from <code>lancet.json</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_project_config-35" data-pure="1" data-effectful="0" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.parse_project_config pub fn parse_project_config(json_text: str) -&gt; projectconfig fails { lanceterror } parses a `lancet.json` document into a `projectconfig`. config.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_project_config-35">parse_project_config</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="src-loc mono">config.blood:35</span>
+      </div>
+      <pre class="sig mono">pub fn parse_project_config(json_text: str) -&gt; ProjectConfig fails { LancetError }</pre>
+      <div class="doc"><p>Parses a <code>lancet.json</code> document into a <code>ProjectConfig</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-CliOverrides-80" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.clioverrides pub struct clioverrides tracks which cli flags were explicitly provided so `lancet.json` doesn&#39;t clobber them. config.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-CliOverrides-80">CliOverrides</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">config.blood:80</span>
+      </div>
+      <pre class="sig mono">pub struct CliOverrides</pre>
+      <div class="doc"><p>Tracks which CLI flags were explicitly provided so <code>lancet.json</code> doesn&#39;t clobber them.</p></div>
+    </article>
+    <article class="card" id="item-lancet-load_and_merge_config-91" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.load_and_merge_config pub fn load_and_merge_config( cfg: runconfig, overrides: clioverrides, ) -&gt; runconfig needs { std.sys.fs } fails { std.sys.ioerror, std.malformed, lanceterror } loads `lancet.json` (or explicit `cfg.config_path`) if it exists and merges defaults into `cfg`.
+explicit cli overrides take precedence when set. config.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-load_and_merge_config-91">load_and_merge_config</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="badge b-fails mono">fails { std.Malformed }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">config.blood:91</span>
+      </div>
+      <pre class="sig mono">pub fn load_and_merge_config( cfg: RunConfig, overrides: CliOverrides, ) -&gt; RunConfig needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, LancetError }</pre>
+      <div class="doc"><p>Loads <code>lancet.json</code> (or explicit <code>cfg.config_path</code>) if it exists and merges defaults into <code>cfg</code>.<br>Explicit CLI overrides take precedence when set.</p></div>
+    </article>
+    <article class="card" id="item-lancet-should_skip_dir-4" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.should_skip_dir pub fn should_skip_dir(name: str) -&gt; bool checks whether a directory name should be skipped during project traversal. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-should_skip_dir-4">should_skip_dir</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:4</span>
+      </div>
+      <pre class="sig mono">pub fn should_skip_dir(name: str) -&gt; bool</pre>
+      <div class="doc"><p>Checks whether a directory name should be skipped during project traversal.</p></div>
+    </article>
+    <article class="card" id="item-lancet-is_skipped_blood_file-11" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.is_skipped_blood_file pub fn is_skipped_blood_file(name: str) -&gt; bool checks whether a `.blood` filename is a manifest or test file (skipped for mutation). discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-is_skipped_blood_file-11">is_skipped_blood_file</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:11</span>
+      </div>
+      <pre class="sig mono">pub fn is_skipped_blood_file(name: str) -&gt; bool</pre>
+      <div class="doc"><p>Checks whether a <code>.blood</code> filename is a manifest or test file (skipped for mutation).</p></div>
+    </article>
+    <article class="card" id="item-lancet-git_changed_files-58" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.git_changed_files pub fn git_changed_files(root: str) -&gt; set&lt;str&gt; needs { std.sys.process } returns the set of git-modified or untracked relative `.blood` files in `root`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-git_changed_files-58">git_changed_files</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="src-loc mono">discovery.blood:58</span>
+      </div>
+      <pre class="sig mono">pub fn git_changed_files(root: str) -&gt; Set&lt;str&gt; needs { std.sys.Process }</pre>
+      <div class="doc"><p>Returns the set of git-modified or untracked relative <code>.blood</code> files in <code>root</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_git_diff_lines-100" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_git_diff_lines pub fn parse_git_diff_lines(diff_text: str) -&gt; map&lt;str, set&lt;u64&gt;&gt; parses unified diff output (`git diff -u0`) into a map of `rel_file -&gt; set&lt;1-based changed line&gt;`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_git_diff_lines-100">parse_git_diff_lines</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:100</span>
+      </div>
+      <pre class="sig mono">pub fn parse_git_diff_lines(diff_text: str) -&gt; Map&lt;str, Set&lt;u64&gt;&gt;</pre>
+      <div class="doc"><p>Parses unified diff output (<code>git diff -U0</code>) into a map of <code>rel_file -&gt; Set&lt;1-based changed line&gt;</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-git_changed_lines-165" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.git_changed_lines pub fn git_changed_lines(root: str) -&gt; map&lt;str, set&lt;u64&gt;&gt; needs { std.sys.process } runs `git diff -u0 head` in `root` to collect exact changed line numbers per file. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-git_changed_lines-165">git_changed_lines</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="src-loc mono">discovery.blood:165</span>
+      </div>
+      <pre class="sig mono">pub fn git_changed_lines(root: str) -&gt; Map&lt;str, Set&lt;u64&gt;&gt; needs { std.sys.Process }</pre>
+      <div class="doc"><p>Runs <code>git diff -U0 HEAD</code> in <code>root</code> to collect exact changed line numbers per file.</p></div>
+    </article>
+    <article class="card" id="item-lancet-discover_source_files-180" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.discover_source_files pub fn discover_source_files( root: str, file_filter: str, only_diff: bool, ) -&gt; vec&lt;str&gt; needs { std.sys.fs, std.sys.process } fails { std.sys.ioerror } discovers candidate `.blood` source files in `root`, honoring filters and excludes. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-discover_source_files-180">discover_source_files</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">discovery.blood:180</span>
+      </div>
+      <pre class="sig mono">pub fn discover_source_files( root: str, file_filter: str, only_diff: bool, ) -&gt; Vec&lt;str&gt; needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError }</pre>
+      <div class="doc"><p>Discovers candidate <code>.blood</code> source files in <code>root</code>, honoring filters and excludes.</p></div>
+    </article>
+    <article class="card" id="item-lancet-discover_source_files_with_excludes-189" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.discover_source_files_with_excludes pub fn discover_source_files_with_excludes( root: str, file_filter: str, exclude_files: [str], only_diff: bool, ) -&gt; vec&lt;str&gt; needs { std.sys.fs, std.sys.process } fails { std.sys.ioerror } discovers candidate `.blood` source files in `root`, honoring `exclude_files`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-discover_source_files_with_excludes-189">discover_source_files_with_excludes</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">discovery.blood:189</span>
+      </div>
+      <pre class="sig mono">pub fn discover_source_files_with_excludes( root: str, file_filter: str, exclude_files: [str], only_diff: bool, ) -&gt; Vec&lt;str&gt; needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError }</pre>
+      <div class="doc"><p>Discovers candidate <code>.blood</code> source files in <code>root</code>, honoring <code>exclude_files</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-discover_functions-210" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.discover_functions pub fn discover_functions(root: str, store_dir: str) -&gt; vec&lt;functioninfo&gt; needs { std.sys.process } runs `blood [--db dir] map --sig --json` in `root` to inspect function metadata. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-discover_functions-210">discover_functions</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="src-loc mono">discovery.blood:210</span>
+      </div>
+      <pre class="sig mono">pub fn discover_functions(root: str, store_dir: str) -&gt; Vec&lt;FunctionInfo&gt; needs { std.sys.Process }</pre>
+      <div class="doc"><p>Runs <code>blood [--db DIR] map --sig --json</code> in <code>root</code> to inspect function metadata.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_map_sigs_json-229" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_map_sigs_json pub fn parse_map_sigs_json(json_text: str) -&gt; vec&lt;functioninfo&gt; parses `sigs` array from `blood map --sig --json` stdout. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_map_sigs_json-229">parse_map_sigs_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:229</span>
+      </div>
+      <pre class="sig mono">pub fn parse_map_sigs_json(json_text: str) -&gt; Vec&lt;FunctionInfo&gt;</pre>
+      <div class="doc"><p>Parses <code>sigs</code> array from <code>blood map --sig --json</code> stdout.</p></div>
+    </article>
+    <article class="card" id="item-lancet-TargetReachability-254" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.targetreachability pub struct targetreachability reachability summary for a symbol or file from `blood test --list --json &lt;target&gt;`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-TargetReachability-254">TargetReachability</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">discovery.blood:254</span>
+      </div>
+      <pre class="sig mono">pub struct TargetReachability</pre>
+      <div class="doc"><p>Reachability summary for a symbol or file from <code>blood test --list --json &lt;target&gt;</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_target_reachability-261" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_target_reachability pub fn parse_target_reachability(target: str, json_text: str) -&gt; option&lt;targetreachability&gt; parses test count and combined reaching-test cone fingerprint from `blood test --list --json`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_target_reachability-261">parse_target_reachability</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:261</span>
+      </div>
+      <pre class="sig mono">pub fn parse_target_reachability(target: str, json_text: str) -&gt; Option&lt;TargetReachability&gt;</pre>
+      <div class="doc"><p>Parses test count and combined reaching-test cone fingerprint from <code>blood test --list --json</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-query_target_reachability-306" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.query_target_reachability pub fn query_target_reachability( work_dir: str, store_dir: str, target: str, ) -&gt; option&lt;targetreachability&gt; needs { std.sys.process } queries `blood [--db dir] test --list --json &lt;target&gt;` for a symbol or file. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-query_target_reachability-306">query_target_reachability</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="src-loc mono">discovery.blood:306</span>
+      </div>
+      <pre class="sig mono">pub fn query_target_reachability( work_dir: str, store_dir: str, target: str, ) -&gt; Option&lt;TargetReachability&gt; needs { std.sys.Process }</pre>
+      <div class="doc"><p>Queries <code>blood [--db DIR] test --list --json &lt;target&gt;</code> for a symbol or file.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_test_list_count-327" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_test_list_count pub fn parse_test_list_count(json_text: str) -&gt; option&lt;u64&gt; parses the test count (`picked` or `listed`) from `blood test --list --json` output. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_test_list_count-327">parse_test_list_count</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">discovery.blood:327</span>
+      </div>
+      <pre class="sig mono">pub fn parse_test_list_count(json_text: str) -&gt; Option&lt;u64&gt;</pre>
+      <div class="doc"><p>Parses the test count (<code>picked</code> or <code>listed</code>) from <code>blood test --list --json</code> output.</p></div>
+    </article>
+    <article class="card" id="item-lancet-plan_project_mutants-335" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.plan_project_mutants pub fn plan_project_mutants( cfg: runconfig, ) -&gt; (vec&lt;mutant&gt;, map&lt;str, str&gt;) needs { std.sys.fs, std.sys.process } fails { std.sys.ioerror, std.malformed, lanceterror } reads all discovered source files and plans candidate mutations according to `cfg`. discovery.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-plan_project_mutants-335">plan_project_mutants</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="badge b-fails mono">fails { std.Malformed }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">discovery.blood:335</span>
+      </div>
+      <pre class="sig mono">pub fn plan_project_mutants( cfg: RunConfig, ) -&gt; (Vec&lt;Mutant&gt;, Map&lt;str, str&gt;) needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, LancetError }</pre>
+      <div class="doc"><p>Reads all discovered source files and plans candidate mutations according to <code>cfg</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-tokenize-23" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.tokenize pub fn tokenize(src: str) -&gt; vec&lt;token&gt; tokenizes blood source code into a flat stream of tokens with exact byte offsets and line/col. lexer.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-tokenize-23">tokenize</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">lexer.blood:23</span>
+      </div>
+      <pre class="sig mono">pub fn tokenize(src: str) -&gt; Vec&lt;Token&gt;</pre>
+      <div class="doc"><p>Tokenizes Blood source code into a flat stream of tokens with exact byte offsets and line/col.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_args-56" data-pure="1" data-effectful="0" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.parse_args pub fn parse_args(args: [str], default_color: bool) -&gt; parsedcli fails { lanceterror } parses cli arguments into a `parsedcli` configuration. main.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_args-56">parse_args</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="src-loc mono">main.blood:56</span>
+      </div>
+      <pre class="sig mono">pub fn parse_args(args: [str], default_color: bool) -&gt; ParsedCli fails { LancetError }</pre>
+      <div class="doc"><p>Parses CLI arguments into a <code>ParsedCli</code> configuration.</p></div>
+    </article>
+    <article class="card" id="item-lancet-main-281" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.main pub fn main() -&gt; u8 needs { std.sys.env, std.sys.fs, std.sys.process, std.sys.stdio, std.sys.tty }  main.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-main-281">main</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-needs mono">needs { std.sys.Stdio }</span>
+        <span class="badge b-needs mono">needs { std.sys.Tty }</span>
+        <span class="src-loc mono">main.blood:281</span>
+      </div>
+      <pre class="sig mono">pub fn main() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Tty }</pre>
+    </article>
+    <article class="card" id="item-lancet-parse_kinds_csv-23" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_kinds_csv pub fn parse_kinds_csv(csv: str) -&gt; vec&lt;mutationkind&gt; parses comma-separated mutation kind slugs into a vec&lt;mutationkind&gt;. mcp.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_kinds_csv-23">parse_kinds_csv</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">mcp.blood:23</span>
+      </div>
+      <pre class="sig mono">pub fn parse_kinds_csv(csv: str) -&gt; Vec&lt;MutationKind&gt;</pre>
+      <div class="doc"><p>Parses comma-separated mutation kind slugs into a Vec&lt;MutationKind&gt;.</p></div>
+    </article>
+    <article class="card" id="item-lancet-mcp_tools_list_json-67" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.mcp_tools_list_json pub fn mcp_tools_list_json() -&gt; str returns the static mcp `tools/list` payload describing `lancet_list` and `lancet_run`. mcp.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-mcp_tools_list_json-67">mcp_tools_list_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">mcp.blood:67</span>
+      </div>
+      <pre class="sig mono">pub fn mcp_tools_list_json() -&gt; str</pre>
+      <div class="doc"><p>Returns the static MCP <code>tools/list</code> payload describing <code>lancet_list</code> and <code>lancet_run</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-handle_mcp_request-96" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.handle_mcp_request pub fn handle_mcp_request( line: str, ) -&gt; option&lt;str&gt; needs { std.sys.env, std.sys.fs, std.sys.process, std.sys.stdio, std.tasks.tasks } processes one json-rpc 2.0 request line for the lancet mcp server.
+returns `.none` for notifications that expect no reply. mcp.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-handle_mcp_request-96">handle_mcp_request</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-needs mono">needs { std.sys.Stdio }</span>
+        <span class="badge b-needs mono">needs { std.tasks.Tasks }</span>
+        <span class="src-loc mono">mcp.blood:96</span>
+      </div>
+      <pre class="sig mono">pub fn handle_mcp_request( line: str, ) -&gt; Option&lt;str&gt; needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks }</pre>
+      <div class="doc"><p>Processes one JSON-RPC 2.0 request line for the Lancet MCP server.<br>Returns <code>.None</code> for notifications that expect no reply.</p></div>
+    </article>
+    <article class="card" id="item-lancet-serve_mcp-226" data-pure="0" data-effectful="1" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.serve_mcp pub fn serve_mcp() -&gt; u8 needs { std.sys.env, std.sys.fs, std.sys.process, std.sys.stdio, std.tasks.tasks } runs the newline-delimited json-rpc 2.0 mcp server on stdin/stdout. mcp.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-serve_mcp-226">serve_mcp</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-needs mono">needs { std.sys.Stdio }</span>
+        <span class="badge b-needs mono">needs { std.tasks.Tasks }</span>
+        <span class="src-loc mono">mcp.blood:226</span>
+      </div>
+      <pre class="sig mono">pub fn serve_mcp() -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks }</pre>
+      <div class="doc"><p>Runs the newline-delimited JSON-RPC 2.0 MCP server on stdin/stdout.</p></div>
+    </article>
+    <article class="card" id="item-lancet-extract_line-145" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.extract_line pub fn extract_line(src: str, pos: u64) -&gt; (u64, u64, str) extracts the full line of text containing byte offset `pos`. mutator.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-extract_line-145">extract_line</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">mutator.blood:145</span>
+      </div>
+      <pre class="sig mono">pub fn extract_line(src: str, pos: u64) -&gt; (u64, u64, str)</pre>
+      <div class="doc"><p>Extracts the full line of text containing byte offset <code>pos</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-apply_mutant-170" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.apply_mutant pub fn apply_mutant(src: str, m: mutant) -&gt; str applies a mutant to source text and returns the mutated source string. mutator.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-apply_mutant-170">apply_mutant</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">mutator.blood:170</span>
+      </div>
+      <pre class="sig mono">pub fn apply_mutant(src: str, m: Mutant) -&gt; str</pre>
+      <div class="doc"><p>Applies a mutant to source text and returns the mutated source string.</p></div>
+    </article>
+    <article class="card" id="item-lancet-plan_mutations_with_excludes-524" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.plan_mutations_with_excludes pub fn plan_mutations_with_excludes( file: str, src: str, kinds: [mutationkind], fn_filter: str, exclude_fns: [str], max_per_fn: u64, start_id: u64, ) -&gt; (vec&lt;mutant&gt;, u64) plans all blood-aware candidate mutations for one source file, including `exclude_fns`. mutator.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-plan_mutations_with_excludes-524">plan_mutations_with_excludes</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">mutator.blood:524</span>
+      </div>
+      <pre class="sig mono">pub fn plan_mutations_with_excludes( file: str, src: str, kinds: [MutationKind], fn_filter: str, exclude_fns: [str], max_per_fn: u64, start_id: u64, ) -&gt; (Vec&lt;Mutant&gt;, u64)</pre>
+      <div class="doc"><p>Plans all Blood-aware candidate mutations for one source file, including <code>exclude_fns</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_score-8" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_score pub fn format_score(tenths: u64) -&gt; str formats tenths-of-a-percent (e.g. 875 -&gt; &quot;87.5%&quot;). report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_score-8">format_score</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:8</span>
+      </div>
+      <pre class="sig mono">pub fn format_score(tenths: u64) -&gt; str</pre>
+      <div class="doc"><p>Formats tenths-of-a-percent (e.g. 875 -&gt; &quot;87.5%&quot;).</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_list_text-108" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_list_text pub fn format_list_text(root: str, mutants: [mutant], color: bool) -&gt; str formats `lancet list` output as human-readable ansi text. report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_list_text-108">format_list_text</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:108</span>
+      </div>
+      <pre class="sig mono">pub fn format_list_text(root: str, mutants: [Mutant], color: bool) -&gt; str</pre>
+      <div class="doc"><p>Formats <code>lancet list</code> output as human-readable ANSI text.</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_list_json-133" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_list_json pub fn format_list_json(root: str, mutants: [mutant]) -&gt; str formats `lancet list` output as json. report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_list_json-133">format_list_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:133</span>
+      </div>
+      <pre class="sig mono">pub fn format_list_json(root: str, mutants: [Mutant]) -&gt; str</pre>
+      <div class="doc"><p>Formats <code>lancet list</code> output as JSON.</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_run_text-187" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_run_text pub fn format_run_text(s: runsummary, cfg: runconfig) -&gt; str formats a complete mutation run as a rich ansi terminal report. report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_run_text-187">format_run_text</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:187</span>
+      </div>
+      <pre class="sig mono">pub fn format_run_text(s: RunSummary, cfg: RunConfig) -&gt; str</pre>
+      <div class="doc"><p>Formats a complete mutation run as a rich ANSI terminal report.</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_run_json-259" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_run_json pub fn format_run_json(s: runsummary) -&gt; str formats a complete mutation run as machine-readable json. report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_run_json-259">format_run_json</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:259</span>
+      </div>
+      <pre class="sig mono">pub fn format_run_json(s: RunSummary) -&gt; str</pre>
+      <div class="doc"><p>Formats a complete mutation run as machine-readable JSON.</p></div>
+    </article>
+    <article class="card" id="item-lancet-format_run_markdown-310" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.format_run_markdown pub fn format_run_markdown(s: runsummary) -&gt; str formats a complete mutation run as markdown (ideal for pr comments and ci summaries). report.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-format_run_markdown-310">format_run_markdown</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">report.blood:310</span>
+      </div>
+      <pre class="sig mono">pub fn format_run_markdown(s: RunSummary) -&gt; str</pre>
+      <div class="doc"><p>Formats a complete mutation run as Markdown (ideal for PR comments and CI summaries).</p></div>
+    </article>
+    <article class="card" id="item-lancet-classify_blood_test_output-51" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.classify_blood_test_output pub fn classify_blood_test_output( exit_code: u8, timed_out: bool, stdout: str, stderr: str, ) -&gt; (outcome, str, str) parses `blood test --json` output into `(outcome, killed_by, detail)`. runner.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-classify_blood_test_output-51">classify_blood_test_output</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">runner.blood:51</span>
+      </div>
+      <pre class="sig mono">pub fn classify_blood_test_output( exit_code: u8, timed_out: bool, stdout: str, stderr: str, ) -&gt; (Outcome, str, str)</pre>
+      <div class="doc"><p>Parses <code>blood test --json</code> output into <code>(outcome, killed_by, detail)</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-execute_single_mutant-190" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.execute_single_mutant pub fn execute_single_mutant( work_dir: str, store_dir: str, m: mutant, orig_src: str, test_target: str, timeout_sec: u64, engine: str, ) -&gt; mutantresult needs { std.sys.fs, std.sys.process } fails { std.sys.ioerror } executes a single mutant inside a shadow workspace targeting `test_target` (qualified symbol or file),
+always restoring the original file afterwards. runner.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-execute_single_mutant-190">execute_single_mutant</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">runner.blood:190</span>
+      </div>
+      <pre class="sig mono">pub fn execute_single_mutant( work_dir: str, store_dir: str, m: Mutant, orig_src: str, test_target: str, timeout_sec: u64, engine: str, ) -&gt; MutantResult needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError }</pre>
+      <div class="doc"><p>Executes a single mutant inside a shadow workspace targeting <code>test_target</code> (qualified symbol or file),<br>always restoring the original file afterwards.</p></div>
+    </article>
+    <article class="card" id="item-lancet-rerun_single_mutant-286" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.rerun_single_mutant pub fn rerun_single_mutant( abs_root: str, m: mutant, timeout_sec: u64, engine: str, symbol_targeting: bool, ) -&gt; mutantresult needs { std.sys.env, std.sys.fs, std.sys.process } fails { std.sys.ioerror, std.malformed, lanceterror } re-runs one specific mutant on-demand in a fresh isolated shadow workspace (used by `lancet ui`). runner.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-rerun_single_mutant-286">rerun_single_mutant</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="badge b-fails mono">fails { std.Malformed }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">runner.blood:286</span>
+      </div>
+      <pre class="sig mono">pub fn rerun_single_mutant( abs_root: str, m: Mutant, timeout_sec: u64, engine: str, symbol_targeting: bool, ) -&gt; MutantResult needs { std.sys.Env, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, LancetError }</pre>
+      <div class="doc"><p>Re-runs one specific mutant on-demand in a fresh isolated shadow workspace (used by <code>lancet ui</code>).</p></div>
+    </article>
+    <article class="card" id="item-lancet-run_mutations-316" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.run_mutations pub fn run_mutations( cfg: runconfig, ) -&gt; runsummary needs { std.sys.env, std.sys.fs, std.sys.process, std.sys.stdio, std.tasks.tasks } fails { std.sys.ioerror, std.malformed, lanceterror } runs the complete mutation-testing pipeline with symbol-level targeting,
+cone-hash incremental caching, and parallel `--jobs` shadow workers. runner.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-run_mutations-316">run_mutations</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-needs mono">needs { std.sys.Stdio }</span>
+        <span class="badge b-needs mono">needs { std.tasks.Tasks }</span>
+        <span class="badge b-fails mono">fails { LancetError }</span>
+        <span class="badge b-fails mono">fails { std.Malformed }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">runner.blood:316</span>
+      </div>
+      <pre class="sig mono">pub fn run_mutations( cfg: RunConfig, ) -&gt; RunSummary needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError, std.Malformed, LancetError }</pre>
+      <div class="doc"><p>Runs the complete mutation-testing pipeline with symbol-level targeting,<br>cone-hash incremental caching, and parallel <code>--jobs</code> shadow workers.</p></div>
+    </article>
+    <article class="card" id="item-lancet-TuiFilter-5" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.tuifilter pub enum tuifilter active filter tab in `lancet ui`. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">enum</span>
+        <a class="item-name mono" href="#item-lancet-TuiFilter-5">TuiFilter</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">tui.blood:5</span>
+      </div>
+      <pre class="sig mono">pub enum TuiFilter</pre>
+      <div class="doc"><p>Active filter tab in <code>lancet ui</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-TuiFilter-label-13" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.tuifilter.label pub fn tuifilter.label(f: tuifilter) -&gt; str returns the display label for a tui filter. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-TuiFilter-label-13">TuiFilter.label</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">tui.blood:13</span>
+      </div>
+      <pre class="sig mono">pub fn TuiFilter.label(f: TuiFilter) -&gt; str</pre>
+      <div class="doc"><p>Returns the display label for a TUI filter.</p></div>
+    </article>
+    <article class="card" id="item-lancet-TuiState-23" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.tuistate pub struct tuistate interactive tui state (pure data so layout and navigation can be tested headless). tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-TuiState-23">TuiState</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">tui.blood:23</span>
+      </div>
+      <pre class="sig mono">pub struct TuiState</pre>
+      <div class="doc"><p>Interactive TUI state (pure data so layout and navigation can be tested headless).</p></div>
+    </article>
+    <article class="card" id="item-lancet-matches_tui_filter-34" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.matches_tui_filter pub fn matches_tui_filter(f: tuifilter, o: outcome) -&gt; bool checks if a result matches the current tui filter. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-matches_tui_filter-34">matches_tui_filter</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">tui.blood:34</span>
+      </div>
+      <pre class="sig mono">pub fn matches_tui_filter(f: TuiFilter, o: Outcome) -&gt; bool</pre>
+      <div class="doc"><p>Checks if a result matches the current TUI filter.</p></div>
+    </article>
+    <article class="card" id="item-lancet-tui_visible_indices-44" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.tui_visible_indices pub fn tui_visible_indices(state: tuistate) -&gt; vec&lt;u64&gt; returns the indices into `summary.results` visible under `state.filter`. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-tui_visible_indices-44">tui_visible_indices</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">tui.blood:44</span>
+      </div>
+      <pre class="sig mono">pub fn tui_visible_indices(state: TuiState) -&gt; Vec&lt;u64&gt;</pre>
+      <div class="doc"><p>Returns the indices into <code>summary.results</code> visible under <code>state.filter</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-render_tui_frame-80" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.render_tui_frame pub fn render_tui_frame(state: tuistate) -&gt; str renders one complete ansi frame for `lancet ui`. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-render_tui_frame-80">render_tui_frame</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">tui.blood:80</span>
+      </div>
+      <pre class="sig mono">pub fn render_tui_frame(state: TuiState) -&gt; str</pre>
+      <div class="doc"><p>Renders one complete ANSI frame for <code>lancet ui</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-step_tui_key-185" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.step_tui_key pub fn step_tui_key(mut state: tuistate, key: u8) -&gt; bool applies one navigation/filter action to `tuistate`. returns `true` if user requested quit. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-step_tui_key-185">step_tui_key</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">tui.blood:185</span>
+      </div>
+      <pre class="sig mono">pub fn step_tui_key(mut state: TuiState, key: u8) -&gt; bool</pre>
+      <div class="doc"><p>Applies one navigation/filter action to <code>TuiState</code>. Returns <code>true</code> if user requested quit.</p></div>
+    </article>
+    <article class="card" id="item-lancet-run_tui-296" data-pure="0" data-effectful="1" data-fallible="1" data-svc="0" data-type="0" data-search="lancet.run_tui pub fn run_tui( move summary: runsummary, cfg: runconfig, ) -&gt; u8 needs { std.sys.env, std.sys.fs, std.sys.process, std.sys.stdio, std.sys.tty } fails { std.sys.ioerror } launches the interactive full-screen `lancet ui` mutation explorer on `/dev/tty`. tui.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-run_tui-296">run_tui</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-needs mono">needs { std.sys.Env }</span>
+        <span class="badge b-needs mono">needs { std.sys.Fs }</span>
+        <span class="badge b-needs mono">needs { std.sys.Process }</span>
+        <span class="badge b-needs mono">needs { std.sys.Stdio }</span>
+        <span class="badge b-needs mono">needs { std.sys.Tty }</span>
+        <span class="badge b-fails mono">fails { std.sys.IoError }</span>
+        <span class="src-loc mono">tui.blood:296</span>
+      </div>
+      <pre class="sig mono">pub fn run_tui( move summary: RunSummary, cfg: RunConfig, ) -&gt; u8 needs { std.sys.Env, std.sys.Fs, std.sys.Process, std.sys.Stdio, std.sys.Tty } fails { std.sys.IoError }</pre>
+      <div class="doc"><p>Launches the interactive full-screen <code>lancet ui</code> mutation explorer on <code>/dev/tty</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-VERSION-3" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.version pub const version: str = &quot;1.0.0&quot;  types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">const</span>
+        <a class="item-name mono" href="#item-lancet-VERSION-3">VERSION</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:3</span>
+      </div>
+      <pre class="sig mono">pub const VERSION: str = &quot;1.0.0&quot;</pre>
+    </article>
+    <article class="card" id="item-lancet-LancetError-7" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.lanceterror pub struct lanceterror error raised by lancet cli, discovery, config, or runner operations. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-LancetError-7">LancetError</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:7</span>
+      </div>
+      <pre class="sig mono">pub struct LancetError</pre>
+      <div class="doc"><p>Error raised by Lancet CLI, discovery, config, or runner operations.</p></div>
+    </article>
+    <article class="card" id="item-lancet-TokenKind-13" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.tokenkind pub enum tokenkind token kind produced by the blood lexer. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">enum</span>
+        <a class="item-name mono" href="#item-lancet-TokenKind-13">TokenKind</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:13</span>
+      </div>
+      <pre class="sig mono">pub enum TokenKind</pre>
+      <div class="doc"><p>Token kind produced by the Blood lexer.</p></div>
+    </article>
+    <article class="card" id="item-lancet-Token-70" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.token pub struct token a single lexical token with exact byte offsets and 1-based line/column. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-Token-70">Token</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:70</span>
+      </div>
+      <pre class="sig mono">pub struct Token</pre>
+      <div class="doc"><p>A single lexical token with exact byte offsets and 1-based line/column.</p></div>
+    </article>
+    <article class="card" id="item-lancet-MutationKind-81" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.mutationkind pub enum mutationkind category of a blood source mutation. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">enum</span>
+        <a class="item-name mono" href="#item-lancet-MutationKind-81">MutationKind</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:81</span>
+      </div>
+      <pre class="sig mono">pub enum MutationKind</pre>
+      <div class="doc"><p>Category of a Blood source mutation.</p></div>
+    </article>
+    <article class="card" id="item-lancet-MutationKind-slug-95" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.mutationkind.slug pub fn mutationkind.slug(k: mutationkind) -&gt; str returns the short cli/json name for a mutation category. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-MutationKind-slug-95">MutationKind.slug</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:95</span>
+      </div>
+      <pre class="sig mono">pub fn MutationKind.slug(k: MutationKind) -&gt; str</pre>
+      <div class="doc"><p>Returns the short CLI/JSON name for a mutation category.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_mutation_kind-111" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_mutation_kind pub fn parse_mutation_kind(s: str) -&gt; option&lt;mutationkind&gt; parses a mutation kind slug (or returns `.none` if unknown). types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_mutation_kind-111">parse_mutation_kind</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:111</span>
+      </div>
+      <pre class="sig mono">pub fn parse_mutation_kind(s: str) -&gt; Option&lt;MutationKind&gt;</pre>
+      <div class="doc"><p>Parses a mutation kind slug (or returns <code>.None</code> if unknown).</p></div>
+    </article>
+    <article class="card" id="item-lancet-Mutant-127" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.mutant pub struct mutant a single planned source mutation. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-Mutant-127">Mutant</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:127</span>
+      </div>
+      <pre class="sig mono">pub struct Mutant</pre>
+      <div class="doc"><p>A single planned source mutation.</p></div>
+    </article>
+    <article class="card" id="item-lancet-Outcome-145" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.outcome pub enum outcome outcome of executing a single mutant against the test suite. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">enum</span>
+        <a class="item-name mono" href="#item-lancet-Outcome-145">Outcome</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:145</span>
+      </div>
+      <pre class="sig mono">pub enum Outcome</pre>
+      <div class="doc"><p>Outcome of executing a single mutant against the test suite.</p></div>
+    </article>
+    <article class="card" id="item-lancet-Outcome-label-154" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.outcome.label pub fn outcome.label(o: outcome) -&gt; str returns the lowercase label for an outcome. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-Outcome-label-154">Outcome.label</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:154</span>
+      </div>
+      <pre class="sig mono">pub fn Outcome.label(o: Outcome) -&gt; str</pre>
+      <div class="doc"><p>Returns the lowercase label for an outcome.</p></div>
+    </article>
+    <article class="card" id="item-lancet-parse_outcome-165" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.parse_outcome pub fn parse_outcome(s: str) -&gt; option&lt;outcome&gt; parses a serialized outcome label back to an `outcome`. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-parse_outcome-165">parse_outcome</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:165</span>
+      </div>
+      <pre class="sig mono">pub fn parse_outcome(s: str) -&gt; Option&lt;Outcome&gt;</pre>
+      <div class="doc"><p>Parses a serialized outcome label back to an <code>Outcome</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-MutantResult-175" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.mutantresult pub struct mutantresult full execution record for one mutant. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-MutantResult-175">MutantResult</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:175</span>
+      </div>
+      <pre class="sig mono">pub struct MutantResult</pre>
+      <div class="doc"><p>Full execution record for one mutant.</p></div>
+    </article>
+    <article class="card" id="item-lancet-FunctionInfo-185" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.functioninfo pub struct functioninfo function metadata discovered from `blood map --sig --json`. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-FunctionInfo-185">FunctionInfo</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:185</span>
+      </div>
+      <pre class="sig mono">pub struct FunctionInfo</pre>
+      <div class="doc"><p>Function metadata discovered from <code>blood map --sig --json</code>.</p></div>
+    </article>
+    <article class="card" id="item-lancet-OutputFormat-196" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.outputformat pub enum outputformat output format for cli reports. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">enum</span>
+        <a class="item-name mono" href="#item-lancet-OutputFormat-196">OutputFormat</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:196</span>
+      </div>
+      <pre class="sig mono">pub enum OutputFormat</pre>
+      <div class="doc"><p>Output format for CLI reports.</p></div>
+    </article>
+    <article class="card" id="item-lancet-RunConfig-203" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.runconfig pub struct runconfig configuration for a lancet mutation scan or run. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-RunConfig-203">RunConfig</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:203</span>
+      </div>
+      <pre class="sig mono">pub struct RunConfig</pre>
+      <div class="doc"><p>Configuration for a Lancet mutation scan or run.</p></div>
+    </article>
+    <article class="card" id="item-lancet-RunSummary-232" data-pure="0" data-effectful="0" data-fallible="0" data-svc="0" data-type="1" data-search="lancet.runsummary pub struct runsummary aggregate result of a complete lancet run. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind mono">struct</span>
+        <a class="item-name mono" href="#item-lancet-RunSummary-232">RunSummary</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="src-loc mono">types.blood:232</span>
+      </div>
+      <pre class="sig mono">pub struct RunSummary</pre>
+      <div class="doc"><p>Aggregate result of a complete Lancet run.</p></div>
+    </article>
+    <article class="card" id="item-lancet-RunSummary-score_pct-249" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.runsummary.score_pct pub fn runsummary.score_pct(s: runsummary) -&gt; u64 computes mutation score percentage in [0, 100] as (killed + timeout) / (killed + timeout + survived).
+returns 100 when there are no viable tested mutants. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-RunSummary-score_pct-249">RunSummary.score_pct</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:249</span>
+      </div>
+      <pre class="sig mono">pub fn RunSummary.score_pct(s: RunSummary) -&gt; u64</pre>
+      <div class="doc"><p>Computes mutation score percentage in [0, 100] as (killed + timeout) / (killed + timeout + survived).<br>Returns 100 when there are no viable tested mutants.</p></div>
+    </article>
+    <article class="card" id="item-lancet-RunSummary-score_tenths-257" data-pure="1" data-effectful="0" data-fallible="0" data-svc="0" data-type="0" data-search="lancet.runsummary.score_tenths pub fn runsummary.score_tenths(s: runsummary) -&gt; u64 computes mutation score tenths (e.g., 875 means 87.5%) for display. types.blood">
+      <div class="card-head">
+        <span class="badge b-kind-fn mono">fn</span>
+        <a class="item-name mono" href="#item-lancet-RunSummary-score_tenths-257">RunSummary.score_tenths</a>
+        <span class="badge b-pub mono">pub</span>
+        <span class="badge b-pure mono">PURE</span>
+        <span class="src-loc mono">types.blood:257</span>
+      </div>
+      <pre class="sig mono">pub fn RunSummary.score_tenths(s: RunSummary) -&gt; u64</pre>
+      <div class="doc"><p>Computes mutation score tenths (e.g., 875 means 87.5%) for display.</p></div>
+    </article>
+  </section>
+  <footer class="footer"><span>Generated by <strong>Serum v1.0.0</strong> (pure Blood, zero dependencies)</span><span><a href="llms.txt">Download llms.txt</a></span></footer>
+</main>
+</div>
+<script>
+(function(){
+  var activeFilter = 'all';
+  var searchInput = document.getElementById('serum-search');
+  var pills = document.querySelectorAll('.pill');
+  var cards = document.querySelectorAll('.card');
+  var sections = document.querySelectorAll('.ns-section');
+  var meta = document.getElementById('result-meta');
+  var empty = document.getElementById('empty-state');
+  function applyFilters(){
+    var q = (searchInput.value || '').trim().toLowerCase();
+    var shown = 0;
+    for (var i = 0; i < cards.length; i++) {
+      var c = cards[i];
+      var okFilter = true;
+      if (activeFilter === 'pure') okFilter = c.getAttribute('data-pure') === '1';
+      else if (activeFilter === 'effectful') okFilter = c.getAttribute('data-effectful') === '1';
+      else if (activeFilter === 'fallible') okFilter = c.getAttribute('data-fallible') === '1';
+      else if (activeFilter === 'services') okFilter = c.getAttribute('data-svc') === '1';
+      else if (activeFilter === 'types') okFilter = c.getAttribute('data-type') === '1';
+      var hay = c.getAttribute('data-search') || '';
+      var okSearch = !q || hay.indexOf(q) !== -1;
+      var vis = okFilter && okSearch;
+      c.style.display = vis ? '' : 'none';
+      if (vis) shown++;
+    }
+    for (var j = 0; j < sections.length; j++) {
+      var sec = sections[j];
+      var secCards = sec.querySelectorAll('.card');
+      var any = false;
+      for (var k = 0; k < secCards.length; k++) {
+        if (secCards[k].style.display !== 'none') { any = true; break; }
+      }
+      sec.style.display = any ? '' : 'none';
+    }
+    meta.textContent = 'Showing ' + shown + ' of ' + cards.length + ' items';
+    empty.style.display = shown === 0 ? 'block' : 'none';
+  }
+  for (var p = 0; p < pills.length; p++) {
+    pills[p].addEventListener('click', function(){
+      for (var r = 0; r < pills.length; r++) pills[r].classList.remove('active');
+      this.classList.add('active');
+      activeFilter = this.getAttribute('data-filter');
+      applyFilters();
+    });
+  }
+  searchInput.addEventListener('input', applyFilters);
+  document.addEventListener('keydown', function(e){
+    if (e.key === '/' && document.activeElement !== searchInput) {
+      e.preventDefault(); searchInput.focus(); searchInput.select();
+    } else if (e.key === 'Escape' && document.activeElement === searchInput) {
+      searchInput.value = ''; searchInput.blur(); applyFilters();
+    }
+  });
+  applyFilters();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+namespace serum
+
+test "parser extracts doc comments, purity, needs, fails, and skips private items by default" {
+    let src = "namespace app.core\n\n/// Adds two numbers without side effects.\npub fn add(a: u64, b: u64) -> u64 {\n    a + b\n}\n\n/// Fetches a remote resource.\n/// Retries on transient network errors.\npub fn fetch(url: str) -> str needs { std.sys.Net, std.sys.Clock } fails { std.sys.IoError } {\n    url\n}\n\n/// Internal helper.\npriv fn secret() -> bool { true }\n\n/// Configuration struct.\n@derive(Show)\npub struct Config {\n    pub name: str\n}\n\n/// Storage capability.\npub service Store {\n    fn get(k: str) -> str\n}\n"
+
+    let pub_items = parse_source("core.blood", src, false)
+    assert pub_items.len() == 4
+
+    assert pub_items[0].kind == .Fn
+    assert pub_items[0].name == "add"
+    assert pub_items[0].qualified_name == "app.core.add"
+    assert pub_items[0].namespace_name == "app.core"
+    assert pub_items[0].is_pure
+    assert pub_items[0].needs.len() == 0
+    assert pub_items[0].fails.len() == 0
+    assert pub_items[0].doc_comment == "Adds two numbers without side effects."
+
+    assert pub_items[1].kind == .Fn
+    assert pub_items[1].name == "fetch"
+    assert !pub_items[1].is_pure
+    assert pub_items[1].needs.len() == 2
+    assert pub_items[1].needs[0] == "std.sys.Clock" && pub_items[1].needs[1] == "std.sys.Net"
+    assert pub_items[1].fails.len() == 1 && pub_items[1].fails[0] == "std.sys.IoError"
+    assert pub_items[1].doc_comment.contains("Retries on transient network errors.")
+
+    assert pub_items[2].kind == .Struct && pub_items[2].name == "Config"
+    assert pub_items[2].doc_comment == "Configuration struct."
+    assert !pub_items[2].is_pure
+
+    assert pub_items[3].kind == .Service && pub_items[3].name == "Store"
+    assert pub_items[3].kind.is_service_or_layer()
+
+    let all_items = parse_source("core.blood", src, true)
+    assert all_items.len() == 5
+}
+
+test "file and directory filters skip tests, manifests, and build artifacts" {
+    assert should_doc_file("main.blood")
+    assert should_doc_file("parser.blood")
+    assert !should_doc_file("serum_tests.blood")
+    assert !should_doc_file("tests.blood")
+    assert !should_doc_file("package.blood")
+    assert !should_doc_file("workspace.blood")
+    assert !should_doc_file("README.md")
+
+    assert should_skip_dir(".git")
+    assert should_skip_dir(".blood")
+    assert should_skip_dir("target")
+    assert !should_skip_dir("src")
+}
+
+test "CLI parser handles build, llms, mcp, flags, and errors" {
+    let b = parse_cli(["build", "/tmp/proj", "-o", "/tmp/out", "--include-private", "--title", "My Docs"])?
+    assert b.cmd == .Build
+    assert b.cfg.root == "/tmp/proj"
+    assert b.cfg.out_dir == "/tmp/out"
+    assert b.cfg.include_private
+    assert b.cfg.title == "My Docs"
+
+    let l = parse_cli(["llms", "/tmp/proj"])?
+    assert l.cmd == .Llms
+    assert l.cfg.root == "/tmp/proj"
+
+    let m = parse_cli(["mcp"])?
+    assert m.cmd == .Mcp
+
+    let h = parse_cli(["--help"])?
+    assert h.cmd == .Help
+
+    let v = parse_cli(["--version"])?
+    assert v.cmd == .Version
+
+    let bad = try parse_cli(["unknown"])
+    assert bad.is_err()
+}
+
+test "end-to-end TempDir build generates HTML docs, llms.txt, and serves MCP tools" {
+    provide { std.sys.Host } {
+        let tmp = std.r#test.TempDir.with_prefix("serum-e2e")?
+        defer tmp.close_quiet()
+        let root = tmp.path()
+        let out_dir = std.path.join(root, "site")
+
+        std.sys.write_text(
+            std.path.join(root, "package.blood"),
+            "Package {\n    name: \"demo\"\n    version: \"0.1.0\"\n}\n"
+        )?
+        std.sys.write_text(
+            std.path.join(root, "lib.blood"),
+            "namespace demo\n\n/// Pure doubling function.\npub fn double(x: u64) -> u64 { x * 2 }\n\n/// Reads a file from disk.\npub fn load(p: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {\n    std.sys.Fs.read_text(p)?\n}\n\n/// Public record.\npub struct Record { pub id: u64 }\n"
+        )?
+        std.sys.write_text(
+            std.path.join(root, "lib_tests.blood"),
+            "namespace demo\npub fn ignored_in_tests() -> u64 { 0 }\n"
+        )?
+
+        let stats = build_site(SerumConfig {
+            root: root.clone()
+            out_dir: out_dir.clone()
+            include_private: false
+            title: ""
+        })?
+
+        assert stats.title == "demo API Docs"
+        assert stats.files_scanned == 1
+        assert stats.total_items == 3
+        assert stats.pure_fns == 1
+        assert stats.effectful_fns == 1
+        assert stats.fallible_items == 1
+        assert stats.types_count == 1
+
+        let html = std.sys.Fs.read_text(std.path.join(out_dir, "index.html"))?
+        assert html.contains("demo API Docs")
+        assert html.contains("Pure (needs {})")
+        assert html.contains("PURE")
+        assert html.contains("needs { std.sys.Fs }")
+        assert html.contains("fails { std.sys.IoError }")
+        assert html.contains("Pure doubling function.")
+        assert !html.contains("ignored_in_tests")
+
+        let llms = std.sys.Fs.read_text(std.path.join(out_dir, "llms.txt"))?
+        assert llms.contains("# demo API Docs")
+        assert llms.contains("### `fn double` [PURE]")
+        assert llms.contains("Needs: `std.sys.Fs`")
+        assert !llms.contains("ignored_in_tests")
+
+        // MCP JSON-RPC checks
+        let init = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}")
+        assert init is .Some(s) && s.contains("\"name\":\"serum\"")
+
+        let tools = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\"}")
+        assert tools is .Some(s) && s.contains("serum_build") && s.contains("serum_llms")
+
+        let call_llms = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"serum_llms\",\"arguments\":{\"path\":\"$root\"}}}")
+        assert call_llms is .Some(s) && s.contains("\"isError\":false") && s.contains("double")
+
+        let call_build = handle_mcp_request("{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"serum_build\",\"arguments\":{\"path\":\"$root\",\"out_dir\":\"$out_dir\"}}}")
+        assert call_build is .Some(s) && s.contains("\"isError\":false") && s.contains("total_items")
+    }
+}

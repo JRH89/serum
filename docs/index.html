@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Serum — Static API Documentation &amp; llms.txt Generator for Blood</title>
+<meta name="description" content="rustdoc for Blood — pure dependency-free static API documentation generator and llms.txt exporter with effect/purity filtering and MCP server.">
+<meta property="og:title" content="Serum — Static API Docs &amp; llms.txt for Blood">
+<meta property="og:description" content="Effect-aware static HTML API documentation and llms.txt exporter written in pure Blood.">
+<meta property="og:image" content="https://jrh89.github.io/serum/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#07070b;
+  --panel:#0e0f17;
+  --card:#141522;
+  --border:#232538;
+  --crimson:#dc2626;
+  --crimson-hi:#ef4444;
+  --emerald:#10b981;
+  --amber:#f59e0b;
+  --rose:#fb7185;
+  --text:#f0f0f8;
+  --muted:#9598b3;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{
+  background:radial-gradient(circle at 50% -10%,rgba(220,38,38,0.18),transparent 46%),var(--bg);
+  color:var(--text);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;
+  line-height:1.6;
+}
+code,pre,.mono{font-family:'JetBrains Mono','Fira Code',ui-monospace,monospace;}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px;}
+nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--border);}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--text);font-weight:800;font-size:18px;}
+.logo{width:32px;height:32px;border-radius:8px;background:linear-gradient(135deg,#ef4444,#991b1b);display:grid;place-items:center;font-weight:900;box-shadow:0 0 24px rgba(220,38,38,0.45);}
+.nav-links{display:flex;gap:18px;align-items:center;font-size:14px;}
+.nav-links a{color:var(--muted);text-decoration:none;font-weight:600;}
+.nav-links a:hover{color:var(--text);}
+.hero{padding:72px 0 56px;text-align:center;}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:999px;background:rgba(220,38,38,0.13);border:1px solid rgba(220,38,38,0.35);color:#fca5a5;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:20px;}
+h1{font-size:clamp(36px,6vw,58px);font-weight:900;letter-spacing:-0.03em;line-height:1.08;margin-bottom:18px;}
+h1 span{background:linear-gradient(135deg,#fff,#fca5a5 60%,#ef4444);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.lead{max-width:680px;margin:0 auto 30px;color:var(--muted);font-size:18px;}
+.cta{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-bottom:36px;}
+.btn{padding:12px 22px;border-radius:10px;font-weight:700;font-size:15px;text-decoration:none;transition:transform .15s,box-shadow .15s;}
+.btn-primary{background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;box-shadow:0 8px 28px rgba(220,38,38,0.35);}
+.btn-primary:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(220,38,38,0.5);}
+.btn-sec{background:var(--panel);color:var(--text);border:1px solid var(--border);}
+.btn-sec:hover{border-color:var(--crimson);}
+.install-box{max-width:660px;margin:0 auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 18px;text-align:left;font-size:13px;color:#e2e4f0;overflow-x:auto;}
+.install-box span{color:var(--crimson-hi);}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px;padding:24px 0 64px;}
+.feat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:24px;}
+.feat h3{font-size:17px;margin-bottom:8px;display:flex;align-items:center;gap:8px;}
+.feat p{color:var(--muted);font-size:14px;}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;}
+.b{padding:3px 9px;border-radius:6px;font-size:11px;font-weight:700;}
+.b-pure{background:rgba(16,185,129,0.14);color:var(--emerald);border:1px solid rgba(16,185,129,0.3);}
+.b-eff{background:rgba(245,158,11,0.14);color:var(--amber);border:1px solid rgba(245,158,11,0.3);}
+.b-fail{background:rgba(251,113,133,0.14);color:var(--rose);border:1px solid rgba(251,113,133,0.3);}
+.demo-banner{background:linear-gradient(135deg,rgba(220,38,38,0.12),rgba(20,21,34,0.95));border:1px solid rgba(220,38,38,0.32);border-radius:16px;padding:32px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;margin-bottom:64px;}
+.demo-banner h2{font-size:24px;margin-bottom:6px;}
+.demo-banner p{color:var(--muted);font-size:14px;max-width:560px;}
+footer{border-top:1px solid var(--border);padding:28px 0 42px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;}
+footer a{color:#fca5a5;text-decoration:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><span class="logo">S</span><span>Serum</span></a>
+    <div class="nav-links">
+      <a href="./demo/">Live Demo</a>
+      <a href="./demo/llms.txt">Demo llms.txt</a>
+      <a href="https://github.com/JRH89/serum">GitHub</a>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">rustdoc for Blood &bull; Pure Blood &bull; Zero Dependencies</div>
+    <h1>Effect-Aware <span>API Docs</span> &amp; <code>llms.txt</code> for Blood</h1>
+    <p class="lead">Serum parses your <code>.blood</code> source tree, extracts <code>///</code> doc comments, signatures, <code>needs { ... }</code> capabilities, and <code>fails { ... }</code> errors, and emits a fast dark-obsidian HTML site plus an agent-ready <code>llms.txt</code>.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="./demo/">Explore Live Demo (Lancet Docs) &rarr;</a>
+      <a class="btn btn-sec" href="https://github.com/JRH89/serum">View on GitHub</a>
+    </div>
+    <pre class="install-box mono"><span>$</span> curl -fsSL https://raw.githubusercontent.com/JRH89/serum/main/install.sh | sh
+<span>$</span> serum build . -o docs/api --title "My Blood API"</pre>
+  </section>
+
+  <section class="grid">
+    <div class="feat">
+      <h3>Interactive Effect &amp; Purity Filters</h3>
+      <p>Filter any Blood codebase instantly by <strong>Pure (needs {})</strong>, <strong>Effectful</strong>, <strong>Fallible</strong>, <strong>Services &amp; Layers</strong>, or <strong>Types</strong> — plus <code>/</code> keyboard search.</p>
+      <div class="pills">
+        <span class="b b-pure mono">PURE</span>
+        <span class="b b-eff mono">needs { std.sys.Fs }</span>
+        <span class="b b-fail mono">fails { IoError }</span>
+      </div>
+    </div>
+    <div class="feat">
+      <h3>First-Class <code>llms.txt</code> Export</h3>
+      <p>Every build emits a compact, structured Markdown <code>llms.txt</code> alongside <code>index.html</code> — or stream it directly with <code>serum llms .</code> for coding agents and RAG pipelines.</p>
+    </div>
+    <div class="feat">
+      <h3>Built-In MCP Stdio Server</h3>
+      <p>Run <code>serum mcp</code> to expose <code>serum_build</code> and <code>serum_llms</code> over JSON-RPC 2.0 stdio so AI coding agents can generate and inspect Blood API surfaces natively.</p>
+    </div>
+  </section>
+
+  <section class="demo-banner">
+    <div>
+      <h2>Dogfooded on Lancet</h2>
+      <p>See Serum's real output generated directly from the Lancet mutation testing framework: 72 public items across 11 Blood modules with live search and effect badges.</p>
+    </div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;">
+      <a class="btn btn-primary" href="./demo/">Open Lancet API Docs</a>
+      <a class="btn btn-sec" href="./demo/llms.txt">Inspect llms.txt</a>
+    </div>
+  </section>
+
+  <footer>
+    <span>Serum v1.0.0 &bull; MIT License &bull; Built in pure Blood (<code>std</code> only)</span>
+    <span><a href="https://github.com/JRH89/serum">JRH89/serum</a></span>
+  </footer>
+</div>
+</body>
+</html>
