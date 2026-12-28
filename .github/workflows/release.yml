@@ -5,23 +5,24 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to publish or update (e.g. v1.0.0)"
+        required: true
+        type: string
+      include_macos:
+        description: "Also attempt macos-15 arm64 build"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: write
 
 jobs:
-  build:
-    continue-on-error: ${{ matrix.os != 'ubuntu-latest' }}
+  build-linux:
+    runs-on: ubuntu-latest
     timeout-minutes: 10
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: linux-x86_64
-          - os: macos-15
-            target: macos-arm64
-    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
 
@@ -39,16 +40,47 @@ jobs:
           blood lint
           blood build -o serum
           ./serum --version
-          tar -czf "serum-${{ matrix.target }}.tar.gz" serum
+          tar -czf "serum-linux-x86_64.tar.gz" serum
 
       - name: Upload release archive
         uses: actions/upload-artifact@v4
         with:
-          name: serum-${{ matrix.target }}
-          path: serum-${{ matrix.target }}.tar.gz
+          name: serum-linux-x86_64
+          path: serum-linux-x86_64.tar.gz
+
+  build-macos:
+    if: github.event_name == 'workflow_dispatch' && inputs.include_macos
+    runs-on: macos-15
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Blood
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/anomalyco/blood/HEAD/tools/install/install.sh -o install-blood.sh
+          sh install-blood.sh
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+
+      - name: Verify and build serum
+        run: |
+          blood --version
+          blood test
+          blood check
+          blood lint
+          blood build -o serum
+          ./serum --version
+          tar -czf "serum-macos-arm64.tar.gz" serum
+
+      - name: Upload release archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: serum-macos-arm64
+          path: serum-macos-arm64.tar.gz
 
   publish:
-    needs: build
+    needs: [build-linux, build-macos]
+    if: always() && needs.build-linux.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -65,8 +97,9 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.tag }}
         run: |
-          TAG="${GITHUB_REF_NAME}"
+          TAG="${INPUT_TAG:-$GITHUB_REF_NAME}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/serum-*.tar.gz dist/SHA256SUMS.txt --clobber
           else
