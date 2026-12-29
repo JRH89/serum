@@ -725,7 +725,7 @@
     }
     .suite-grid {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin-top: 20px;
     }
@@ -1021,7 +1021,7 @@ serum mcp</pre>
     <!-- BLOOD DEVTOOLS SUITE -->
     <div class="suite-section">
       <div class="sec-tag">Blood DevTools Suite</div>
-      <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">Three pure-Blood surgical tools built to work together.</div>
+      <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;">Four pure-Blood surgical tools built to work together.</div>
       <div class="suite-grid">
         <div class="suite-card puddle-target">
           <div class="suite-top">
@@ -1056,6 +1056,18 @@ serum mcp</pre>
           <div class="suite-links">
             <a href="https://jrh89.github.io/serum/">Landing Page</a>
             <a href="https://github.com/JRH89/serum" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="suite-card puddle-target">
+          <div class="suite-top">
+            <span class="suite-name">bloodbank</span>
+            <span class="suite-pill">CLI Tool Installer</span>
+          </div>
+          <div class="suite-desc">Zero-recipe CLI tool installer &amp; manager (<code>cargo install</code> for Blood) with SHA-256 verification and <code>blood build</code> fallback.</div>
+          <div class="suite-links">
+            <a href="https://jrh89.github.io/bloodbank/" target="_blank" rel="noopener">Landing Page ↗</a>
+            <a href="https://github.com/JRH89/bloodbank" target="_blank" rel="noopener">GitHub ↗</a>
           </div>
         </div>
       </div>
