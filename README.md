@@ -5,6 +5,7 @@
 [![CI](https://github.com/JRH89/serum/actions/workflows/ci.yml/badge.svg)](https://github.com/JRH89/serum/actions/workflows/ci.yml)
 [![Release](https://github.com/JRH89/serum/actions/workflows/release.yml/badge.svg)](https://github.com/JRH89/serum/actions/workflows/release.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-dc2626.svg)](LICENSE)
+[![BloodPkg](https://bloodpkg.org/badge/jrh89/serum.svg)](https://bloodpkg.org/pkg/jrh89/serum/)
 
 🌐 **Live Site:** https://jrh89.github.io/serum/  
 📖 **Live Generated Demo (Lancet API Docs):** https://jrh89.github.io/serum/demo/  
