@@ -218,6 +218,14 @@ priv fn push_css(mut out: std.bytes.Bytes) {
     out.push_str(".footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--border);font-size:12px;color:var(--muted);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;}\n")
     out.push_str(".footer a{color:#fca5a5;text-decoration:none;}\n")
     out.push_str("@media(max-width:900px){.layout{grid-template-columns:1fr;}.sidebar{display:none;}.main{padding:20px 16px 60px;}}\n")
+    // Scrollbars in the page colors, and room for the sticky bar above a linked item.
+    out.push_str(":root{color-scheme:dark;}\n")
+    out.push_str("html{scroll-padding-top:84px;}\n")
+    out.push_str("::-webkit-scrollbar{width:10px;height:10px;}\n")
+    out.push_str("::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent;}\n")
+    out.push_str("::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:9px;background:#5b1f28 padding-box;}\n")
+    out.push_str("::-webkit-scrollbar-thumb:hover{background-color:var(--crimson);}\n")
+    out.push_str("@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#5b1f28 transparent;}}\n")
     out.push_str("</style>\n")
 }
 
